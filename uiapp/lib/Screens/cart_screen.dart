@@ -318,8 +318,8 @@ class _QuantityButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 26,
-      height: 26,
+      width: 44,
+      height: 44,
       child: IconButton.filledTonal(
         tooltip: label,
         onPressed: onPressed,
