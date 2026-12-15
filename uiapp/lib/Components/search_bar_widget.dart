@@ -16,15 +16,16 @@ class SearchBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.zero,
       child: Container(
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: colors.shadow.withValues(alpha: 0.05),
               blurRadius: 15,
-              offset: Offset(0, 5),
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -33,20 +34,21 @@ class SearchBarWidget extends StatelessWidget {
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search, color: Colors.grey),
+            prefixIcon: Icon(Icons.search, color: colors.onSurfaceVariant),
             suffixIcon: IconButton(
-              icon: const Icon(Icons.tune, color: Colors.grey),
+              tooltip: 'Filter menu',
+              icon: Icon(Icons.tune, color: colors.onSurfaceVariant),
               onPressed: onFilterTap,
             ),
             hintText: hintText,
-            hintStyle: TextStyle(color: Colors.grey[400]),
+            hintStyle: TextStyle(color: colors.onSurfaceVariant),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: colors.surfaceContainerLow,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none,
             ),
-            contentPadding: EdgeInsets.symmetric(vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(vertical: 15),
           ),
         ),
       ),

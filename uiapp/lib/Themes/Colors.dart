@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-// 🔴 Primary Colors
-const primaryColor = Color(0xFFD32F2F); // Main Red
-const primaryLight = Color(0xFFEF5350); // Lighter Red
-const primaryDark = Color(0xFFC62828); // Darker Red
+// Coral primary with a muted wasabi secondary for the Sushi Orbit palette.
+const primaryColor = Color(0xFFB9513D);
+const primaryLight = Color(0xFFD47461);
+const primaryDark = Color(0xFF963C2E);
 
 // 🟠 Secondary Colors
-const secondaryColor = Color(0xFFFF6F00); // Orange accent
-const secondaryLight = Color(0xFFFF9800);
-const secondaryDark = Color(0xFFE65100);
+const secondaryColor = Color(0xFF77864A);
+const secondaryLight = Color(0xFF91A15F);
+const secondaryDark = Color(0xFF5C6937);
 
 // ⚪ Neutral Colors
-const backgroundColor = Color(0xFFF5F5F5); // Light gray background
+const backgroundColor = Color(0xFFF6F2E9); // Warm rice-paper background
 const surfaceColor = Color(0xFFFFFFFF); // White surface
 const cardColor = Color(0xFFFAFAFA); // Off-white for cards
 

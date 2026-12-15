@@ -9,6 +9,7 @@ import 'package:uiapp/Screens/Food_detail_Screen.dart';
 import 'package:uiapp/Themes/Colors.dart';
 import 'package:uiapp/models/Shop_models.dart';
 import 'package:uiapp/models/food_model.dart';
+import 'package:uiapp/models/menu_filter.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
@@ -21,7 +22,7 @@ class _MenuScreenState extends State<MenuScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'All';
-  String _sortMode = 'Popular';
+  MenuFilters _filters = const MenuFilters();
   String _searchQuery = '';
 
   @override
@@ -37,42 +38,152 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
-  Future<void> _showSortOptions() async {
-    final selected = await showModalBottomSheet<String>(
+  Future<void> _showFilterOptions() async {
+    var minimumRating = _filters.minimumRating;
+    var maximumPriceInPaisa = _filters.maximumPriceInPaisa;
+    var dietaryTag = _filters.dietaryTag;
+    var sort = _filters.sort;
+    final selected = await showModalBottomSheet<MenuFilters>(
       context: context,
       showDragHandle: true,
-      backgroundColor: surfaceColor,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ListTile(
-              title: Text('Sort the menu'),
-              subtitle: Text('Choose how dishes are shown'),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tune your menu',
+                  style: GoogleFonts.dmSerifDisplay(fontSize: 24),
+                ),
+                const SizedBox(height: 16),
+                _filterHeading('Sort by'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final option in MenuSort.values)
+                      ChoiceChip(
+                        label: Text(_sortLabel(option)),
+                        selected: sort == option,
+                        onSelected: (_) =>
+                            setModalState(() => sort = option),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _filterHeading('Minimum rating'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final rating in [0.0, 4.5, 4.8])
+                      ChoiceChip(
+                        label: Text(rating == 0 ? 'Any' : '$rating+'),
+                        selected: minimumRating == rating,
+                        onSelected: (_) =>
+                            setModalState(() => minimumRating = rating),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _filterHeading('Price per dish'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final price in [null, 40000, 70000, 100000])
+                      ChoiceChip(
+                        label: Text(
+                          price == null
+                              ? 'Any'
+                              : 'Up to Rs. ${price ~/ 100}',
+                        ),
+                        selected: maximumPriceInPaisa == price,
+                        onSelected: (_) => setModalState(
+                          () => maximumPriceInPaisa = price,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _filterHeading('Dietary preference'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final tag in [
+                      null,
+                      'Vegetarian',
+                      'Vegan',
+                      'Pescatarian',
+                      'Cooked',
+                      'Spicy',
+                    ])
+                      ChoiceChip(
+                        label: Text(tag ?? 'Any'),
+                        selected: dietaryTag == tag,
+                        onSelected: (_) =>
+                            setModalState(() => dietaryTag = tag),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () => setModalState(() {
+                        minimumRating = 0;
+                        maximumPriceInPaisa = null;
+                        dietaryTag = null;
+                        sort = MenuSort.popular;
+                      }),
+                      child: const Text('Reset'),
+                    ),
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(
+                        context,
+                        MenuFilters(
+                          minimumRating: minimumRating,
+                          maximumPriceInPaisa: maximumPriceInPaisa,
+                          dietaryTag: dietaryTag,
+                          sort: sort,
+                        ),
+                      ),
+                      child: const Text('Apply filters'),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            for (final option in ['Popular', 'Price: low to high', 'Top rated'])
-              ListTile(
-                title: Text(option),
-                trailing: _sortMode == option
-                    ? const Icon(Icons.check, color: primaryColor)
-                    : null,
-                onTap: () => Navigator.pop(context, option),
-              ),
-            const SizedBox(height: 12),
-          ],
+          ),
         ),
       ),
     );
     if (selected != null && mounted) {
-      setState(() => _sortMode = selected);
+      setState(() => _filters = selected);
     }
   }
+
+  Widget _filterHeading(String title) => Padding(
+        padding: const EdgeInsets.only(bottom: 7),
+        child: Text(
+          title,
+          style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
+        ),
+      );
+
+  String _sortLabel(MenuSort sort) => switch (sort) {
+        MenuSort.popular => 'Popular',
+        MenuSort.priceAscending => 'Price: low to high',
+        MenuSort.topRated => 'Top rated',
+      };
 
   Future<void> _showDeliveryLocation() {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: surfaceColor,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
@@ -90,7 +201,9 @@ class _MenuScreenState extends State<MenuScreen> {
               const SizedBox(height: 8),
               Text(
                 'Your current delivery area',
-                style: TextStyle(color: Colors.grey[600]),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 18),
               const ListTile(
@@ -118,39 +231,28 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopModels>();
+    final colors = Theme.of(context).colorScheme;
     final categories = <String>{
       'All',
       ...shop.foodMenu.map((food) => food.category),
     }.toList();
-    final foods = shop.foodMenu.where((food) {
-      final matchesCategory =
-          _selectedCategory == 'All' || food.category == _selectedCategory;
-      final query = _searchQuery.trim().toLowerCase();
-      final matchesQuery = query.isEmpty ||
-          food.name.toLowerCase().contains(query) ||
-          food.category.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
-    }).toList();
-
-    switch (_sortMode) {
-      case 'Price: low to high':
-        foods.sort((a, b) => a.priceInCents.compareTo(b.priceInCents));
-        break;
-      case 'Top rated':
-        foods.sort(
-          (a, b) => (double.tryParse(b.rating) ?? 0)
-              .compareTo(double.tryParse(a.rating) ?? 0),
-        );
-        break;
-    }
+    final foods = filterMenu(
+      menu: shop.foodMenu,
+      query: _searchQuery,
+      category: _selectedCategory,
+      filters: _filters,
+    );
+    final hasActiveFilters = _searchQuery.isNotEmpty ||
+        _selectedCategory != 'All' ||
+        !_filters.isDefault;
 
     final featuredFood = shop.foodMenu.isEmpty ? null : shop.foodMenu.first;
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF8F7F3),
+      backgroundColor: colors.surface,
       drawer: Drawer(
-        backgroundColor: const Color(0xFFF8F7F3),
+        backgroundColor: colors.surface,
         child: SafeArea(
           child: Column(
             children: [
@@ -172,15 +274,16 @@ class _MenuScreenState extends State<MenuScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Sushi Man',
+                          'Sushi Orbit',
                           style: GoogleFonts.dmSans(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
+                            color: colors.onSurface,
                           ),
                         ),
                         Text(
                           'A little joy, rolled fresh',
-                          style: TextStyle(color: Colors.grey[600]),
+                          style: TextStyle(color: colors.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -247,17 +350,19 @@ class _MenuScreenState extends State<MenuScreen> {
               'What sounds good?',
               style: GoogleFonts.dmSerifDisplay(
                 fontSize: 32,
-                color: const Color(0xFF20231F),
+                color: colors.onSurface,
               ),
             ),
             const SizedBox(height: 20),
             _featuredCard(featuredFood),
-            const SizedBox(height: 22),
+            const SizedBox(height: 13),
+            _passportBanner(shop),
+            const SizedBox(height: 18),
             SearchBarWidget(
               controller: _searchController,
               hintText: 'Search rolls, rice, seafood...',
               onChanged: (value) => setState(() => _searchQuery = value),
-              onFilterTap: _showSortOptions,
+              onFilterTap: _showFilterOptions,
             ),
             const SizedBox(height: 22),
             SizedBox(
@@ -292,25 +397,42 @@ class _MenuScreenState extends State<MenuScreen> {
                       style: GoogleFonts.dmSans(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF20231F),
+                        color: colors.onSurface,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${foods.length} delicious ${foods.length == 1 ? 'choice' : 'choices'}',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                      '${foods.length} delicious ${foods.length == 1 ? 'choice' : 'choices'} · ${_sortLabel(_filters.sort)}',
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
-                Text(
-                  _sortMode,
-                  style: GoogleFonts.dmSans(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                  ),
+                IconButton(
+                  tooltip: 'Filters and sort',
+                  onPressed: _showFilterOptions,
+                  icon: const Icon(Icons.tune_rounded),
                 ),
               ],
             ),
+            if (hasActiveFilters)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() {
+                      _searchQuery = '';
+                      _selectedCategory = 'All';
+                      _filters = const MenuFilters();
+                    });
+                  },
+                  icon: const Icon(Icons.close, size: 15),
+                  label: const Text('Clear filters'),
+                ),
+              ),
             const SizedBox(height: 13),
             if (foods.isEmpty)
               _emptyMenu()
@@ -329,7 +451,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 ),
               ),
             const SizedBox(height: 22),
-            _omakaseCard(featuredFood),
+            _omakaseCard(context),
           ],
         ),
       ),
@@ -341,9 +463,16 @@ class _MenuScreenState extends State<MenuScreen> {
     required String title,
     required VoidCallback onTap,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Icon(icon, color: const Color(0xFF555A52)),
-      title: Text(title, style: GoogleFonts.dmSans(fontWeight: FontWeight.w600)),
+      leading: Icon(icon, color: colors.onSurfaceVariant),
+      title: Text(
+        title,
+        style: GoogleFonts.dmSans(
+          fontWeight: FontWeight.w600,
+          color: colors.onSurface,
+        ),
+      ),
       onTap: onTap,
     );
   }
@@ -443,11 +572,12 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   Widget _emptyMenu() {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -462,54 +592,116 @@ class _MenuScreenState extends State<MenuScreen> {
           Text(
             'Try another search or choose a different category.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey[600], fontSize: 13),
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
           ),
         ],
       ),
     );
   }
 
-  Widget _omakaseCard(FoodModel? food) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: const Color(0xFFECEFE7),
-        borderRadius: BorderRadius.circular(20),
+  Widget _passportBanner(ShopModels shop) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.pushNamed(context, '/profile_screen'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+          child: Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: primaryColor),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sushi Passport',
+                      style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${shop.passportStamps}/8 session stamps · demo progress',
+                      style: GoogleFonts.dmSans(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 46,
+                child: LinearProgressIndicator(
+                  value: shop.passportStamps / 8,
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+            ],
+          ),
+        ),
       ),
-      child: Row(
-        children: [
-          Container(
-            height: 42,
-            width: 42,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.auto_awesome, color: primaryColor),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Let the chef surprise you',
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
+    );
+  }
+
+  Widget _omakaseCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.secondaryContainer,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => Navigator.pushNamed(context, '/omakase_screen'),
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Row(
+            children: [
+              Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: colors.surface.withValues(alpha: 0.75),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  'Start with today’s favorite.',
-                  style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                child: Icon(Icons.blur_circular, color: colors.primary),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Omakase Orbit',
+                      style: GoogleFonts.dmSans(
+                        fontWeight: FontWeight.w700,
+                        color: colors.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Answer a few questions for a tiny tasting set.',
+                      style: TextStyle(
+                        color: colors.onSecondaryContainer.withValues(
+                          alpha: 0.75,
+                        ),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: colors.onSecondaryContainer,
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: 'Open chef’s pick',
-            onPressed: food == null ? null : () => _openFood(food),
-            icon: const Icon(Icons.arrow_forward_rounded),
-          ),
-        ],
+        ),
       ),
     );
   }

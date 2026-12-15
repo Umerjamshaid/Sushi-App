@@ -8,8 +8,11 @@ class IntroScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final heroTextColor = isDark ? Colors.white : colors.onSurface;
     return Scaffold(
-      backgroundColor: const Color(0xFF242C25),
+      backgroundColor: isDark ? const Color(0xFF242C25) : colors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(26, 18, 26, 24),
@@ -22,7 +25,7 @@ class IntroScreen extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: heroTextColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: const Icon(
@@ -33,12 +36,12 @@ class IntroScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 11),
                   Text(
-                    'SUSHI MAN',
+                    'SUSHI ORBIT',
                     style: GoogleFonts.dmSans(
                       fontSize: 14,
                       letterSpacing: 2,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: heroTextColor,
                     ),
                   ),
                 ],
@@ -53,7 +56,7 @@ class IntroScreen extends StatelessWidget {
                         height: 255,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.045),
+                          color: heroTextColor.withValues(alpha: 0.045),
                         ),
                       ),
                       Container(
@@ -62,7 +65,7 @@ class IntroScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.12),
+                            color: heroTextColor.withValues(alpha: 0.12),
                           ),
                         ),
                       ),
@@ -80,7 +83,7 @@ class IntroScreen extends StatelessWidget {
                 style: GoogleFonts.dmSerifDisplay(
                   fontSize: 43,
                   height: 1.03,
-                  color: Colors.white,
+                  color: heroTextColor,
                 ),
               ),
               const SizedBox(height: 13),
@@ -89,7 +92,7 @@ class IntroScreen extends StatelessWidget {
                 style: GoogleFonts.dmSans(
                   fontSize: 14,
                   height: 1.55,
-                  color: Colors.white.withValues(alpha: 0.72),
+                  color: heroTextColor.withValues(alpha: 0.72),
                 ),
               ),
               const SizedBox(height: 24),
@@ -113,7 +116,7 @@ class IntroScreen extends StatelessWidget {
                 child: Text(
                   'FRESHLY PREPARED · KARACHI',
                   style: GoogleFonts.dmSans(
-                    color: Colors.white.withValues(alpha: 0.48),
+                    color: heroTextColor.withValues(alpha: 0.48),
                     fontSize: 9,
                     letterSpacing: 1.6,
                     fontWeight: FontWeight.w700,

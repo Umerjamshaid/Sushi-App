@@ -3,36 +3,22 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:uiapp/Themes/Colors.dart';
 import 'package:uiapp/models/Shop_models.dart';
+import 'package:uiapp/models/money.dart';
 import 'package:uiapp/models/order_model.dart';
 
 class OrderTrackingScreen extends StatelessWidget {
   const OrderTrackingScreen({super.key});
-
-  static const _statuses = [
-    'Order placed',
-    'Confirmed by the kitchen',
-    'Being prepared',
-    'On the way',
-    'Delivered',
-  ];
-
-  static const _descriptions = [
-    'Your demo order has been received.',
-    'Next, the kitchen would confirm it.',
-    'Your dishes would be prepared fresh.',
-    'A delivery partner would bring your order.',
-    'This final step is a demo placeholder.',
-  ];
 
   @override
   Widget build(BuildContext context) {
     return Consumer<ShopModels>(
       builder: (context, shop, child) {
         final order = shop.latestOrder;
+        final colors = Theme.of(context).colorScheme;
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F7F3),
+          backgroundColor: colors.surface,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFF8F7F3),
+            backgroundColor: colors.surface,
             elevation: 0,
             leading: IconButton(
               tooltip: 'Back',
@@ -44,7 +30,7 @@ class OrderTrackingScreen extends StatelessWidget {
               style: GoogleFonts.dmSans(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF20231F),
+                color: colors.onSurface,
                 letterSpacing: 1.4,
               ),
             ),
@@ -94,7 +80,7 @@ class OrderTrackingScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 22),
                           Text(
-                            _statuses[order.status.index],
+                            order.status.label,
                             style: GoogleFonts.dmSerifDisplay(
                               color: Colors.white,
                               fontSize: 27,
@@ -108,6 +94,15 @@ class OrderTrackingScreen extends StatelessWidget {
                               fontSize: 12,
                             ),
                           ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${order.recipientName} · ${order.phoneNumber}\n${order.deliveryAddress}',
+                            style: GoogleFonts.dmSans(
+                              color: Colors.white70,
+                              fontSize: 11,
+                              height: 1.4,
+                            ),
+                          ),
                           const SizedBox(height: 18),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -119,7 +114,7 @@ class OrderTrackingScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              'Total · Rs. ${(order.totalInCents / 100).toStringAsFixed(2)}',
+                              'Total · ${formatPaisa(order.totalInPaisa)}',
                               style: GoogleFonts.dmSans(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -134,7 +129,7 @@ class OrderTrackingScreen extends StatelessWidget {
                     Text(
                       'The journey',
                       style: GoogleFonts.dmSans(
-                        color: const Color(0xFF20231F),
+                        color: colors.onSurface,
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                       ),
@@ -143,27 +138,46 @@ class OrderTrackingScreen extends StatelessWidget {
                     Text(
                       'This preview shows the order stages; live delivery updates are not connected.',
                       style: GoogleFonts.dmSans(
-                        color: Colors.grey[700],
+                        color: colors.onSurfaceVariant,
                         fontSize: 12,
                         height: 1.4,
                       ),
                     ),
                     const SizedBox(height: 18),
-                    for (var index = 0; index < _statuses.length; index++)
+                    for (var index = 0;
+                        index < OrderStatus.values.length;
+                        index++)
                       _timelineStep(
-                        title: _statuses[index],
-                        subtitle: _descriptions[index],
+                        context: context,
+                        title: OrderStatus.values[index].label,
+                        subtitle: _statusDescription(index, order.status.index),
                         isActive: index <= order.status.index,
                         isConnectorActive:
                             index < order.status.index,
-                        isLast: index == _statuses.length - 1,
+                        isLast: index == OrderStatus.values.length - 1,
                       ),
                     const SizedBox(height: 14),
+                    if (order.status != OrderStatus.delivered)
+                      FilledButton.icon(
+                        onPressed: shop.advanceDemoOrderStatus,
+                        icon: const Icon(Icons.fast_forward_rounded),
+                        label: const Text('Simulate next demo update'),
+                      )
+                    else
+                      Text(
+                        'Demo journey complete.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.dmSans(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    const SizedBox(height: 9),
                     OutlinedButton.icon(
                       onPressed: () => Navigator.pushNamedAndRemoveUntil(
                         context,
                         '/menu_screen',
-                        (route) => route.settings.name == '/menu_screen',
+                        (route) => route.isFirst,
                       ),
                       icon: const Icon(Icons.restaurant_menu),
                       label: const Text('Back to menu'),
@@ -176,6 +190,7 @@ class OrderTrackingScreen extends StatelessWidget {
   }
 
   Widget _emptyState(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -200,7 +215,7 @@ class OrderTrackingScreen extends StatelessWidget {
               'Once you place a demo order, its progress will show up here.',
               textAlign: TextAlign.center,
               style: GoogleFonts.dmSans(
-                color: Colors.grey[600],
+                color: colors.onSurfaceVariant,
                 height: 1.45,
               ),
             ),
@@ -216,12 +231,14 @@ class OrderTrackingScreen extends StatelessWidget {
   }
 
   Widget _timelineStep({
+    required BuildContext context,
     required String title,
     required String subtitle,
     required bool isActive,
     required bool isConnectorActive,
     required bool isLast,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return SizedBox(
       height: 78,
       child: Row(
@@ -235,7 +252,7 @@ class OrderTrackingScreen extends StatelessWidget {
                   width: 14,
                   height: 14,
                   decoration: BoxDecoration(
-                    color: isActive ? primaryColor : const Color(0xFFD8D8D2),
+                    color: isActive ? primaryColor : colors.outlineVariant,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2),
                   ),
@@ -246,7 +263,7 @@ class OrderTrackingScreen extends StatelessWidget {
                       width: 2,
                       color: isConnectorActive
                           ? primaryColor.withValues(alpha: 0.45)
-                          : const Color(0xFFE0E0DB),
+                          : colors.outlineVariant,
                     ),
                   ),
               ],
@@ -265,8 +282,8 @@ class OrderTrackingScreen extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: isActive
-                          ? const Color(0xFF20231F)
-                          : Colors.grey[500],
+                          ? Theme.of(context).colorScheme.onSurface
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -274,7 +291,7 @@ class OrderTrackingScreen extends StatelessWidget {
                     subtitle,
                     style: GoogleFonts.dmSans(
                       fontSize: 11,
-                      color: Colors.grey[600],
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -288,4 +305,16 @@ class OrderTrackingScreen extends StatelessWidget {
 
   String _shortId(String id) =>
       id.length > 6 ? id.substring(id.length - 6) : id;
+
+  String _statusDescription(int index, int currentIndex) {
+    if (index < currentIndex) return 'Completed in this local demo preview.';
+    if (index > currentIndex) return 'Not simulated yet.';
+    if (index == OrderStatus.placed.index) {
+      return 'This order is saved in local app memory.';
+    }
+    if (index == OrderStatus.delivered.index) {
+      return 'The demo order journey is complete.';
+    }
+    return 'Current simulated demo step.';
+  }
 }

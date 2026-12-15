@@ -12,11 +12,12 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Consumer<ShopModels>(
       builder: (context, value, child) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: colors.surface,
           elevation: 0,
           leading: IconButton(
             icon: SvgPicture.asset('lib/images/icons_svg/arrow_left_long.svg'),
@@ -27,7 +28,7 @@ class FavoritesScreen extends StatelessWidget {
             style: GoogleFonts.dmSans(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: Colors.black,
+              color: colors.onSurface,
               letterSpacing: 1.2,
             ),
           ),
@@ -38,13 +39,17 @@ class FavoritesScreen extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.favorite_border, size: 80, color: Colors.grey[300]),
+                    Icon(
+                      Icons.favorite_border,
+                      size: 80,
+                      color: colors.onSurfaceVariant.withValues(alpha: 0.35),
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       'No favorites yet',
                       style: GoogleFonts.dmSans(
                         fontSize: 18,
-                        color: Colors.grey[500],
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -68,11 +73,11 @@ class FavoritesScreen extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: colors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
+                            color: colors.shadow.withValues(alpha: 0.1),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -91,7 +96,7 @@ class FavoritesScreen extends StatelessWidget {
                                   Container(
                                 width: 80,
                                 height: 80,
-                                color: Colors.grey[200],
+                                color: colors.surfaceContainerHighest,
                                 child: const Icon(Icons.fastfood),
                               ),
                             ),
@@ -115,9 +120,9 @@ class FavoritesScreen extends StatelessWidget {
                                         size: 16, color: accentGold),
                                     const SizedBox(width: 4),
                                     Text(
-                                      food.rating,
+                                      food.rating.toStringAsFixed(1),
                                       style: TextStyle(
-                                        color: Colors.grey[600],
+                                        color: colors.onSurfaceVariant,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -125,7 +130,7 @@ class FavoritesScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Rs. ${food.price}',
+                                  food.formattedPrice,
                                   style: GoogleFonts.dmSans(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
