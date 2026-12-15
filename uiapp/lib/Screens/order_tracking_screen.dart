@@ -2,117 +2,212 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:uiapp/Themes/Colors.dart';
+import 'package:uiapp/models/Shop_models.dart';
+import 'package:uiapp/models/order_model.dart';
 
-class OrderTrackingScreen extends StatefulWidget {
+class OrderTrackingScreen extends StatelessWidget {
   const OrderTrackingScreen({super.key});
 
-  @override
-  State<OrderTrackingScreen> createState() => _OrderTrackingScreenState();
-}
+  static const _statuses = [
+    'Order placed',
+    'Confirmed by the kitchen',
+    'Being prepared',
+    'On the way',
+    'Delivered',
+  ];
 
-class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
+  static const _descriptions = [
+    'Your demo order has been received.',
+    'Next, the kitchen would confirm it.',
+    'Your dishes would be prepared fresh.',
+    'A delivery partner would bring your order.',
+    'This final step is a demo placeholder.',
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Navigator.popUntil(context, ModalRoute.withName('/menu_screen'));
-          },
-        ),
-        title: Text(
-          'Track Order',
-          style: GoogleFonts.dmSans(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(25.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Map Placeholder (You'd typically use Google Maps here)
-            Container(
-              height: 300,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(25),
-                image: const DecorationImage(
-                  image: AssetImage('lib/images/sushi.png'), // Placeholder
-                  fit: BoxFit.cover,
-                  opacity: 0.2,
-                ),
+    return Consumer<ShopModels>(
+      builder: (context, shop, child) {
+        final order = shop.latestOrder;
+        return Scaffold(
+          backgroundColor: const Color(0xFFF8F7F3),
+          appBar: AppBar(
+            backgroundColor: const Color(0xFFF8F7F3),
+            elevation: 0,
+            leading: IconButton(
+              tooltip: 'Back',
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+              'ORDER STATUS',
+              style: GoogleFonts.dmSans(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF20231F),
+                letterSpacing: 1.4,
               ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+            ),
+            centerTitle: true,
+          ),
+          body: order == null
+              ? _emptyState(context)
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 30),
                   children: [
-                    Icon(Icons.location_on, size: 50, color: primaryColor),
-                    Text(
-                      'Map View',
-                      style: GoogleFonts.dmSans(
-                        color: Colors.grey[500],
-                        fontWeight: FontWeight.bold,
+                    Container(
+                      padding: const EdgeInsets.all(21),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF242C25),
+                        borderRadius: BorderRadius.circular(22),
                       ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: const Icon(
+                                  Icons.delivery_dining_rounded,
+                                  color: Color(0xFFF7A58D),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'DEMO ORDER · NOT LIVE TRACKING',
+                                  style: GoogleFonts.dmSans(
+                                    color: Colors.white70,
+                                    fontSize: 9,
+                                    letterSpacing: 1.1,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 22),
+                          Text(
+                            _statuses[order.status.index],
+                            style: GoogleFonts.dmSerifDisplay(
+                              color: Colors.white,
+                              fontSize: 27,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Order #${_shortId(order.id)} · ${order.itemCount} ${order.itemCount == 1 ? 'item' : 'items'}',
+                            style: GoogleFonts.dmSans(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              'Total · Rs. ${(order.totalInCents / 100).toStringAsFixed(2)}',
+                              style: GoogleFonts.dmSans(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    Text(
+                      'The journey',
+                      style: GoogleFonts.dmSans(
+                        color: const Color(0xFF20231F),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'This preview shows the order stages; live delivery updates are not connected.',
+                      style: GoogleFonts.dmSans(
+                        color: Colors.grey[700],
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    for (var index = 0; index < _statuses.length; index++)
+                      _timelineStep(
+                        title: _statuses[index],
+                        subtitle: _descriptions[index],
+                        isActive: index <= order.status.index,
+                        isConnectorActive:
+                            index < order.status.index,
+                        isLast: index == _statuses.length - 1,
+                      ),
+                    const SizedBox(height: 14),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                        context,
+                        '/menu_screen',
+                        (route) => route.settings.name == '/menu_screen',
+                      ),
+                      icon: const Icon(Icons.restaurant_menu),
+                      label: const Text('Back to menu'),
                     ),
                   ],
                 ),
-              ),
+        );
+      },
+    );
+  }
+
+  Widget _emptyState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.delivery_dining,
+              size: 46,
+              color: primaryColor,
             ),
-
-            const SizedBox(height: 30),
-
+            const SizedBox(height: 14),
             Text(
-              'Delivery Status',
-              style: GoogleFonts.dmSerifDisplay(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+              'No order to track yet',
+              style: GoogleFonts.dmSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            
-            const SizedBox(height: 20),
-
-            // Timeline
-            Expanded(
-              child: ListView(
-                children: [
-                  _buildTimelineTile(
-                    title: 'Order Placed',
-                    subtitle: 'We have received your order',
-                    isActive: true,
-                    isFirst: true,
-                  ),
-                  _buildTimelineTile(
-                    title: 'Order Confirmed',
-                    subtitle: 'Your order has been confirmed',
-                    isActive: true,
-                  ),
-                  _buildTimelineTile(
-                    title: 'Order Prepared',
-                    subtitle: 'We are preparing your food',
-                    isActive: true,
-                  ),
-                  _buildTimelineTile(
-                    title: 'On the Way',
-                    subtitle: 'Our delivery partner is on the way',
-                    isActive: false,
-                  ),
-                   _buildTimelineTile(
-                    title: 'Delivered',
-                    subtitle: 'Enjoy your meal!',
-                    isActive: false,
-                    isLast: true,
-                  ),
-                ],
+            const SizedBox(height: 7),
+            Text(
+              'Once you place a demo order, its progress will show up here.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.dmSans(
+                color: Colors.grey[600],
+                height: 1.45,
               ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Back'),
             ),
           ],
         ),
@@ -120,91 +215,77 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     );
   }
 
-  Widget _buildTimelineTile({
+  Widget _timelineStep({
     required String title,
     required String subtitle,
     required bool isActive,
-    bool isFirst = false,
-    bool isLast = false,
+    required bool isConnectorActive,
+    required bool isLast,
   }) {
     return SizedBox(
-      height: 80,
+      height: 78,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Timeline Line & Dot
-          Column(
-            children: [
-              if (!isFirst)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: isActive ? primaryColor : Colors.grey[300],
-                  ),
-                )
-              else
-                const Spacer(),
-              
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 5),
-                height: 15,
-                width: 15,
-                decoration: BoxDecoration(
-                  color: isActive ? primaryColor : Colors.grey[300],
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 3,
-                  ),
-                  boxShadow: [
-                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-              ),
-
-              if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: isActive ? primaryColor : Colors.grey[300],
-                  ),
-                )
-              else
-                const Spacer(),
-            ],
-          ),
-
-          const SizedBox(width: 20),
-
-          // Text Content
-          Expanded(
+          SizedBox(
+            width: 24,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  title,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: isActive ? Colors.black : Colors.grey,
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: isActive ? primaryColor : const Color(0xFFD8D8D2),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
                   ),
                 ),
-                Text(
-                  subtitle,
-                  style: GoogleFonts.dmSans(
-                    color: Colors.grey[500],
-                    fontSize: 12,
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: isConnectorActive
+                          ? primaryColor.withValues(alpha: 0.45)
+                          : const Color(0xFFE0E0DB),
+                    ),
                   ),
-                ),
               ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 0, bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.dmSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: isActive
+                          ? const Color(0xFF20231F)
+                          : Colors.grey[500],
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.dmSans(
+                      fontSize: 11,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+
+  String _shortId(String id) =>
+      id.length > 6 ? id.substring(id.length - 6) : id;
 }
