@@ -251,10 +251,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             tooltip: 'Decrease quantity',
             onPressed: quantityCount > 0 ? decrementQuantity : null,
             style: IconButton.styleFrom(
-              constraints: const BoxConstraints.tightFor(
-                width: 48,
-                height: 48,
-              ),
+              fixedSize: const Size(48, 48),
               padding: EdgeInsets.zero,
               backgroundColor: primaryColor,
               foregroundColor: Colors.white,
@@ -277,10 +274,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             tooltip: 'Increase quantity',
             onPressed: incrementQuantity,
             style: IconButton.styleFrom(
-              constraints: const BoxConstraints.tightFor(
-                width: 48,
-                height: 48,
-              ),
+              fixedSize: const Size(48, 48),
               padding: EdgeInsets.zero,
               backgroundColor: primaryColor,
               foregroundColor: Colors.white,
