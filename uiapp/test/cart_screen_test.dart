@@ -30,4 +30,33 @@ void main() {
     expect(shop.appliedPromoCode, ShopModels.demoPromoCode);
     expect(find.textContaining('10% demo discount'), findsOneWidget);
   });
+
+  testWidgets('cart item controls fit a 320 px wide screen', (
+    WidgetTester tester,
+  ) async {
+    final originalPhysicalSize = tester.view.physicalSize;
+    final originalDevicePixelRatio = tester.view.devicePixelRatio;
+    addTearDown(() {
+      tester.view.physicalSize = originalPhysicalSize;
+      tester.view.devicePixelRatio = originalDevicePixelRatio;
+    });
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+
+    final shop = ShopModels();
+    shop.addToCart(shop.foodMenu.first);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: shop,
+        child: const MaterialApp(home: CartScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Decrease quantity'), findsOneWidget);
+    expect(find.byTooltip('Increase quantity'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

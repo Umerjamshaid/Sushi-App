@@ -45,6 +45,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Consumer<ShopModels>(
       builder: (context, shop, child) {
         final colors = Theme.of(context).colorScheme;
+        final settings = context.watch<AppSettings>();
         final hasItems = shop.cart.isNotEmpty || _placedOrder != null;
         return Scaffold(
           backgroundColor: colors.surface,
@@ -86,6 +87,46 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           style: GoogleFonts.dmSans(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.location_on_outlined,
+                                color: colors.primary,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Delivery city',
+                                      style: GoogleFonts.dmSans(
+                                        color: colors.onSurfaceVariant,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    Text(
+                                      settings.deliveryCity,
+                                      style: GoogleFonts.dmSans(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 12),
