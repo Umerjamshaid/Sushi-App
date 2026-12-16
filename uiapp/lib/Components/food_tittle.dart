@@ -11,8 +11,9 @@ class FoodTittle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Material(
-      color: Colors.white,
+      color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -33,7 +34,7 @@ class FoodTittle extends StatelessWidget {
                       errorBuilder: (context, error, stackTrace) => Icon(
                         Icons.ramen_dining,
                         size: 62,
-                        color: Colors.grey[400],
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -43,7 +44,7 @@ class FoodTittle extends StatelessWidget {
                   style: GoogleFonts.dmSans(
                     fontSize: 9,
                     letterSpacing: 1.1,
-                    color: Colors.grey[600],
+                    color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -55,7 +56,7 @@ class FoodTittle extends StatelessWidget {
                   style: GoogleFonts.dmSans(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF20231F),
+                    color: colors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 7),
@@ -63,7 +64,7 @@ class FoodTittle extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Rs. ${food.price}',
+                        food.formattedPrice,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.dmSans(
@@ -76,10 +77,10 @@ class FoodTittle extends StatelessWidget {
                     const Icon(Icons.star_rounded, size: 15, color: accentGold),
                     const SizedBox(width: 2),
                     Text(
-                      food.rating,
+                      food.rating.toStringAsFixed(1),
                       style: GoogleFonts.dmSans(
                         fontSize: 11,
-                        color: Colors.grey[700],
+                        color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

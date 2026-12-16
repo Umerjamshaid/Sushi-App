@@ -21,54 +21,70 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return AppBar(
-      backgroundColor: const Color(0xFFF8F7F3),
+      backgroundColor: colors.surface,
       elevation: 0,
       leading: IconButton(
         tooltip: 'Open navigation menu',
-        icon: Icon(Icons.menu_rounded, color: Colors.grey[900]),
+        icon: Icon(Icons.menu_rounded, color: colors.onSurface),
         onPressed: onMenuTap,
       ),
-      title: GestureDetector(
-        onTap: onLocationTap,
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.location_on_outlined, color: primaryColor, size: 18),
-              SizedBox(width: 5),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    location,
-                    style: TextStyle(
-                      color: Colors.grey[900],
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+      title: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onLocationTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.shadow.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  color: primaryColor,
+                  size: 18,
+                ),
+                const SizedBox(width: 5),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      location,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(fontSize: 10, color: Colors.grey),
-                  ),
-                ],
-              ),
-              SizedBox(width: 5),
-              Icon(Icons.keyboard_arrow_down, color: Colors.grey, size: 16),
-            ],
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 5),
+                Icon(
+                  Icons.keyboard_arrow_down,
+                  color: colors.onSurfaceVariant,
+                  size: 16,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -77,25 +93,29 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
         Stack(
           children: [
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.shopping_bag_outlined,
-                color: Colors.black,
+                color: colors.onSurface,
               ),
-              tooltip: 'Open cart',
+              tooltip: cartCount == 0
+                  ? 'Open cart'
+                  : 'Open cart, $cartCount ${cartCount == 1 ? 'item' : 'items'}',
               onPressed: onCartTap,
             ),
-            // Cart Badge
             if (cartCount > 0)
               Positioned(
                 right: 8,
                 top: 8,
                 child: Container(
-                  padding: EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Colors.red,
+                    color: primaryColor,
                     shape: BoxShape.circle,
                   ),
-                  constraints: BoxConstraints(minWidth: 16, minHeight: 16),
+                  constraints: const BoxConstraints(
+                    minWidth: 16,
+                    minHeight: 16,
+                  ),
                   child: Center(
                     child: Text(
                       '$cartCount',
@@ -110,11 +130,11 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
           ],
         ),
-        SizedBox(width: 10),
+        const SizedBox(width: 10),
       ],
     );
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

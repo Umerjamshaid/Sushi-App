@@ -5,6 +5,7 @@ import 'package:uiapp/Components/button.dart';
 import 'package:uiapp/Themes/Colors.dart';
 import 'package:uiapp/models/Shop_models.dart';
 import 'package:uiapp/models/food_model.dart';
+import 'package:uiapp/models/money.dart';
 
 class FoodDetailScreen extends StatefulWidget {
   final FoodModel food;
@@ -16,7 +17,7 @@ class FoodDetailScreen extends StatefulWidget {
 
 class _FoodDetailScreenState extends State<FoodDetailScreen> {
   //decrement_Quantity_funtions
-  int quantityCount = 0;
+  int quantityCount = 1;
 
   //decrement quantity
   void decrementQuantity() {
@@ -44,7 +45,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
         barrierDismissible: false,
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: surfaceColor,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
           content: Text(
             'Added to your cart',
             style: TextStyle(fontWeight: FontWeight.normal, fontSize: 20),
@@ -70,6 +71,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     // Watch shop to rebuild when favorite status changes
     final shop = context.watch<ShopModels>();
     final isFavorite = shop.isFavorite(widget.food);
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -80,7 +82,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             onPressed: () => shop.toggleFavorite(widget.food),
             icon: Icon(
               isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? primaryColor : Colors.grey[800],
+              color: isFavorite ? primaryColor : colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(width: 10),
@@ -102,11 +104,11 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         height: 200,
                         alignment: Alignment.center,
-                        color: backgroundColor,
+                        color: colors.surfaceContainerLow,
                         child: Icon(
                           Icons.ramen_dining,
                           size: 64,
-                          color: Colors.grey[400],
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -115,16 +117,20 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                     // rating
                     Row(
                       children: [
-                        // Start icon
-                        Icon(Icons.star, color: Colors.amber),
-
+                        const Icon(Icons.star_rounded, color: accentGold),
                         const SizedBox(width: 5),
-                        // RAting number
                         Text(
-                          widget.food.rating,
+                          widget.food.rating.toStringAsFixed(1),
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          widget.food.category,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -139,9 +145,9 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                     const SizedBox(height: 25),
                     // foood Discriptions
                     Text(
-                      "Discription",
+                      'About this dish',
                       style: TextStyle(
-                        color: Colors.grey[900],
+                        color: colors.onSurface,
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                       ),
@@ -149,11 +155,38 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                     const SizedBox(height: 10),
 
                     Text(
-                      'Made with carefully selected fresh ingredients, this food offers a delicate taste and rich flavor. Each serving is crafted to ensure quality, freshness, and a delightful experience you’ll want to enjoy again.',
+                      widget.food.description,
                       style: TextStyle(
-                        color: Colors.grey[600],
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 14,
-                        height: 2,
+                        height: 1.65,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    if (widget.food.dietaryTags.isNotEmpty)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: widget.food.dietaryTags
+                            .map((tag) => Chip(label: Text(tag)))
+                            .toList(),
+                      ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        'Allergens: ${widget.food.allergens.isEmpty ? 'No listed allergens in this demo entry' : widget.food.allergens.join(', ')}. These notes are not verified; confirm with the restaurant before ordering.',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                          height: 1.45,
+                        ),
                       ),
                     ),
                   ],
@@ -164,7 +197,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             // 💳 Bottom Price & Quantity Section
             Container(
               decoration: BoxDecoration(
-                color: surfaceColor,
+                color: colors.surfaceContainerLow,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(30),
                   topRight: Radius.circular(30),
@@ -181,107 +214,16 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                 padding: const EdgeInsets.all(25),
                 child: Column(
                   children: [
-                    // Price & Quantity Row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // 💰 Price Section
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              quantityCount > 0 ? 'Your total' : 'Price',
-                              style: TextStyle(
-                                color: textSecondary,
-                                fontSize: 14,
-                              ),
-                            ),
-                            SizedBox(height: 5),
-                            Text(
-                              "Rs. ${((widget.food.priceInCents * (quantityCount > 0 ? quantityCount : 1)) / 100).toStringAsFixed(2)}",
-                              style: GoogleFonts.dmSerifDisplay(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: primaryColor,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        // 🔢 Quantity Selector
-                        Container(
-                          padding: EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: backgroundColor,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            children: [
-                              // Minus Button
-                              GestureDetector(
-                                onTap: quantityCount > 0
-                                    ? decrementQuantity
-                                    : null,
-                                child: Container(
-                                  padding: EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: quantityCount > 0
-                                        ? primaryColor
-                                        : textHint,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.remove,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-
-                              // Quantity Display
-                              Container(
-                                width: 50,
-                                alignment: Alignment.center,
-                                child: Text(
-                                  quantityCount.toString(),
-                                  style: TextStyle(
-                                    color: textPrimary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 20,
-                                  ),
-                                ),
-                              ),
-
-                              // Plus Button
-                              GestureDetector(
-                                onTap: incrementQuantity,
-                                child: Container(
-                                  padding: EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: primaryColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.add,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                    _priceAndQuantity(colors),
 
                     SizedBox(height: 20),
 
                     // Add to Cart Button
                     MyButton(
                       text: quantityCount > 0
-                          ? "Add $quantityCount to Cart"
-                          : "Add to Cart",
-                      onTap: add_To_Cart,
+                          ? 'Add $quantityCount to Cart'
+                          : 'Choose quantity',
+                      onTap: quantityCount > 0 ? add_To_Cart : null,
                     ),
                   ],
                 ),
@@ -290,6 +232,128 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _priceAndQuantity(ColorScheme colors) {
+    final price = widget.food.priceInPaisa *
+        (quantityCount > 0 ? quantityCount : 1);
+    final quantitySelector = Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton.filled(
+            tooltip: 'Decrease quantity',
+            onPressed: quantityCount > 0 ? decrementQuantity : null,
+            style: IconButton.styleFrom(
+              constraints: const BoxConstraints.tightFor(
+                width: 48,
+                height: 48,
+              ),
+              padding: EdgeInsets.zero,
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.remove),
+          ),
+          SizedBox(
+            width: 42,
+            child: Text(
+              quantityCount.toString(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.onSurface,
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+              ),
+            ),
+          ),
+          IconButton.filled(
+            tooltip: 'Increase quantity',
+            onPressed: incrementQuantity,
+            style: IconButton.styleFrom(
+              constraints: const BoxConstraints.tightFor(
+                width: 48,
+                height: 48,
+              ),
+              padding: EdgeInsets.zero,
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final priceColumn = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              quantityCount > 0 ? 'Your total' : 'Price',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              formatPaisa(price),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.dmSerifDisplay(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+            ),
+          ],
+        );
+        if (constraints.maxWidth < 320) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    quantityCount > 0 ? 'Your total' : 'Price',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 14,
+                    ),
+                  ),
+                  quantitySelector,
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                formatPaisa(price),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.dmSerifDisplay(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: primaryColor,
+                ),
+              ),
+            ],
+          );
+        }
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(child: priceColumn),
+            const SizedBox(width: 12),
+            quantitySelector,
+          ],
+        );
+      },
     );
   }
 }

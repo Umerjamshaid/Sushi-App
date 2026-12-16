@@ -1,181 +1,167 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:uiapp/Themes/Colors.dart';
+import 'package:provider/provider.dart';
+import 'package:uiapp/models/Shop_models.dart';
+import 'package:uiapp/models/app_settings.dart';
+import 'package:uiapp/models/order_model.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  bool _notificationsEnabled = true;
-  bool _darkMode = false;
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: SvgPicture.asset('lib/images/icons_svg/arrow_left_long.svg'),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'PROFILE',
-          style: GoogleFonts.dmSans(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: Colors.black,
-            letterSpacing: 1.2,
+    final colors = Theme.of(context).colorScheme;
+    return Consumer2<AppSettings, ShopModels>(
+      builder: (context, settings, shop, child) => Scaffold(
+        backgroundColor: colors.surface,
+        appBar: AppBar(
+          title: Text(
+            'YOUR LITTLE CORNER',
+            style: GoogleFonts.dmSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.4,
+            ),
           ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(25),
-        child: Column(
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
           children: [
-            // Profile Picture & Name
-            Center(
-              child: Column(
+            Container(
+              padding: const EdgeInsets.all(19),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Row(
                 children: [
                   Container(
-                    width: 100,
-                    height: 100,
+                    width: 58,
+                    height: 58,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.grey[200],
-                      image: const DecorationImage(
-                        image: AssetImage('lib/images/sushi.png'), // Placeholder
-                        fit: BoxFit.cover,
-                      ),
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Icon(
+                      Icons.ramen_dining,
+                      color: colors.onPrimaryContainer,
+                      size: 28,
                     ),
                   ),
-                  const SizedBox(height: 15),
-                  Text(
-                    'Sushi Lover',
-                    style: GoogleFonts.dmSerifDisplay(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'sushi@lover.com',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      color: Colors.grey[600],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          settings.recipientName.isEmpty
+                              ? 'Sushi explorer'
+                              : settings.recipientName,
+                          style: GoogleFonts.dmSans(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'A fresh start, one roll at a time.',
+                          style: GoogleFonts.dmSans(
+                            color: colors.onSurfaceVariant,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 40),
-
-            // Settings List
-            _buildSectionTitle('Account'),
-            _buildListTile(
-              icon: Icons.person_outline,
-              title: 'Personal Information',
-              onTap: () {},
-            ),
-            _buildListTile(
-              icon: Icons.location_on_outlined,
-              title: 'My Addresses',
-              onTap: () {},
-            ),
-            _buildListTile(
-              icon: Icons.payment_outlined,
-              title: 'Payment Methods',
-              onTap: () {},
-            ),
-
+            const SizedBox(height: 16),
+            _passportCard(context, shop),
             const SizedBox(height: 25),
-            _buildSectionTitle('Settings'),
-            SwitchListTile(
-              secondary: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.notifications_none, color: primaryColor),
+            Text(
+              'Your details',
+              style: GoogleFonts.dmSans(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
               ),
-              title: Text(
-                'Notifications',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              value: _notificationsEnabled,
-              activeColor: primaryColor,
-              onChanged: (bool value) {
-                setState(() {
-                  _notificationsEnabled = value;
-                });
-              },
             ),
-            SwitchListTile(
-              secondary: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(10),
+            const SizedBox(height: 7),
+            Card(
+              color: colors.surfaceContainerLow,
+              child: ListTile(
+                leading: const Icon(Icons.location_on_outlined),
+                title: const Text('Delivery details'),
+                subtitle: Text(
+                  settings.deliveryAddress.isEmpty
+                      ? 'Add a name, phone, and address'
+                      : settings.deliveryAddress,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                child: const Icon(Icons.dark_mode_outlined, color: primaryColor),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.pushNamed(context, '/delivery_details_screen'),
               ),
-              title: Text(
-                'Dark Mode',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              value: _darkMode,
-              activeColor: primaryColor,
-              onChanged: (bool value) {
-                setState(() {
-                  _darkMode = value;
-                });
-              },
             ),
-
-            const SizedBox(height: 25),
-            // Log Out Button
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () {
-                  // Handle logout
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey[100],
-                  foregroundColor: Colors.red,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+            Card(
+              color: colors.surfaceContainerLow,
+              child: ListTile(
+                leading: const Icon(Icons.favorite_border),
+                title: const Text('Saved dishes'),
+                subtitle: Text(
+                  '${shop.favorites.length} ${shop.favorites.length == 1 ? 'favorite' : 'favorites'}',
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.logout),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Log Out',
-                      style: GoogleFonts.dmSans(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pushNamed(context, '/favorites_screen'),
+              ),
+            ),
+            Card(
+              color: colors.surfaceContainerLow,
+              child: ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: const Text('Latest demo order'),
+                subtitle: Text(
+                  shop.latestOrder == null
+                      ? 'No demo orders yet'
+                      : 'Order #${_shortOrderId(shop.latestOrder!.id)} · ${shop.latestOrder!.status.label}',
                 ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: shop.latestOrder == null
+                    ? null
+                    : () => Navigator.pushNamed(
+                          context,
+                          '/order_tracking_screen',
+                        ),
+              ),
+            ),
+            const SizedBox(height: 23),
+            Text(
+              'App preferences',
+              style: GoogleFonts.dmSans(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Card(
+              color: colors.surfaceContainerLow,
+              child: SwitchListTile(
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: const Text('Dark mode'),
+                subtitle: const Text('Applies throughout the app'),
+                value: settings.isDarkMode,
+                onChanged: settings.setDarkMode,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Preferences, passport stamps, and orders are held locally for this demo session and reset when the app restarts.',
+              style: GoogleFonts.dmSans(
+                color: colors.onSurfaceVariant,
+                fontSize: 11,
+                height: 1.45,
               ),
             ),
           ],
@@ -184,60 +170,70 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          title,
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.grey[500],
-          ),
+  Widget _passportCard(BuildContext context, ShopModels shop) {
+    final colors = Theme.of(context).colorScheme;
+    final stamps = shop.passportStamps;
+    return Container(
+      padding: const EdgeInsets.all(19),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF29382D), Color(0xFF3D5843)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: Color(0xFFE9CB8A)),
+              const SizedBox(width: 9),
+              Text(
+                'Sushi Passport',
+                style: GoogleFonts.dmSerifDisplay(
+                  color: Colors.white,
+                  fontSize: 21,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Text(
+            '$stamps of ${ShopModels.passportStampsPerReward} demo stamps · ${shop.passportRewardsEarned} demo ${shop.passportRewardsEarned == 1 ? 'reward' : 'rewards'} earned',
+            style: GoogleFonts.dmSans(
+              color: Colors.white70,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: stamps / ShopModels.passportStampsPerReward,
+              minHeight: 8,
+              backgroundColor: Colors.white.withValues(alpha: 0.18),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                colors.primaryFixed,
+              ),
+            ),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            stamps == 0
+                ? 'Your next local demo stamp starts with your next order.'
+                : '${ShopModels.passportStampsPerReward - stamps} more ${ShopModels.passportStampsPerReward - stamps == 1 ? 'stamp' : 'stamps'} until a demo reward.',
+            style: GoogleFonts.dmSans(
+              color: Colors.white70,
+              fontSize: 10,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildListTile({
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: primaryColor),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Text(
-                  title,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-              Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  String _shortOrderId(String id) =>
+      id.length > 6 ? id.substring(id.length - 6) : id;
 }
