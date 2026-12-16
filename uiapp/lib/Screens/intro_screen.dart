@@ -58,7 +58,9 @@ class IntroScreen extends StatelessWidget {
                         ],
                       ),
                       SizedBox(
-                        height: heroHeight,
+                        height: heroHeight > orbitSize
+                            ? heroHeight
+                            : orbitSize,
                         child: Center(
                           child: Stack(
                             alignment: Alignment.center,
