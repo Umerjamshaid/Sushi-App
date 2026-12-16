@@ -28,5 +28,6 @@ void main() {
     await tester.pump();
 
     expect(shop.appliedPromoCode, ShopModels.demoPromoCode);
+    expect(find.textContaining('10% demo discount'), findsOneWidget);
   });
 }
