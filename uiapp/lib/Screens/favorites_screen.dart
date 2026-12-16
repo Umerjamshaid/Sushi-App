@@ -83,7 +83,7 @@ class FavoritesScreen extends StatelessWidget {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
                             child: Image.asset(
-                              food.imagePath!,
+                              food.imagePath ?? '',
                               width: 80,
                               height: 80,
                               fit: BoxFit.cover,
@@ -125,7 +125,7 @@ class FavoritesScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '\$${food.price}',
+                                  'Rs. ${food.price}',
                                   style: GoogleFonts.dmSans(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,

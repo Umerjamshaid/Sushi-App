@@ -1,23 +1,17 @@
-import 'package:flutter/widgets.dart';
-
 class FoodModel {
-  String name;
-  String price;
-  String? imagePath;
-  String rating;
-  String? cacategory; // I can work on this latter :)
+  final String name;
+  final String price;
+  final String? imagePath;
+  final String rating;
+  final String category;
 
   FoodModel({
     required this.name,
     required this.price,
     required this.imagePath,
     required this.rating,
-    this.cacategory,
+    required this.category,
   });
 
-  String get _name => name;
-  String get _price => price;
-  String get _imagePath => imagePath!;
-  String get _rating => rating;
-  String get _category => cacategory!;
+  int get priceInCents => ((double.tryParse(price) ?? 0) * 100).round();
 }

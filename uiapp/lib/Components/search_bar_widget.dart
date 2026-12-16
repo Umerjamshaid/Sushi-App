@@ -16,9 +16,8 @@ class SearchBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return // 🔍 Enhanced Search Bar
-    Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+    return Padding(
+      padding: EdgeInsets.zero,
       child: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -30,15 +29,16 @@ class SearchBarWidget extends StatelessWidget {
           ],
         ),
         child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search, color: Colors.grey),
             suffixIcon: IconButton(
-              icon: Icon(Icons.tune, color: Colors.grey),
-              onPressed: () {
-                // Open filters
-              },
+              icon: const Icon(Icons.tune, color: Colors.grey),
+              onPressed: onFilterTap,
             ),
-            hintText: 'Search sushi, ramen, rice...',
+            hintText: hintText,
             hintStyle: TextStyle(color: Colors.grey[400]),
             filled: true,
             fillColor: Colors.white,

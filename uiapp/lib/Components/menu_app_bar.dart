@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uiapp/Themes/Colors.dart';
 
 class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String location;
@@ -7,7 +8,6 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onMenuTap;
   final VoidCallback onCartTap;
   final VoidCallback onLocationTap;
-  final int quantityCount;
 
   const MenuAppBar({
     super.key,
@@ -17,16 +17,16 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onMenuTap,
     required this.onCartTap,
     required this.onLocationTap,
-    this.quantityCount = 0,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: const Color(0xFFF8F7F3),
       elevation: 0,
       leading: IconButton(
-        icon: Icon(Icons.menu, color: Colors.grey[900]),
+        tooltip: 'Open navigation menu',
+        icon: Icon(Icons.menu_rounded, color: Colors.grey[900]),
         onPressed: onMenuTap,
       ),
       title: GestureDetector(
@@ -35,7 +35,7 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.05),
@@ -47,7 +47,7 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.location_on, color: Colors.red, size: 18),
+              const Icon(Icons.location_on_outlined, color: primaryColor, size: 18),
               SizedBox(width: 5),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,10 +81,11 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Icons.shopping_bag_outlined,
                 color: Colors.black,
               ),
+              tooltip: 'Open cart',
               onPressed: onCartTap,
             ),
             // Cart Badge
-            if (quantityCount > 0)
+            if (cartCount > 0)
               Positioned(
                 right: 8,
                 top: 8,
@@ -97,7 +98,7 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
                   constraints: BoxConstraints(minWidth: 16, minHeight: 16),
                   child: Center(
                     child: Text(
-                      '$quantityCount',
+                      '$cartCount',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 10,

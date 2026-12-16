@@ -36,22 +36,17 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
 
   // ADD to cart Method
   void add_To_Cart() {
-    // Add to cart, Only when there is if there is somthing in the cart
     if (quantityCount > 0) {
-      //Get Accses to the Shop
       final shop = context.read<ShopModels>();
+      shop.addToCart(widget.food, quantityCount);
 
-      //Add to Cart
-      shop.add_to_cart(widget.food, quantityCount);
-
-      //Let the user know it was Succses
       showDialog(
         barrierDismissible: false,
         context: context,
         builder: (context) => AlertDialog(
           backgroundColor: surfaceColor,
           content: Text(
-            'Succsesfully Added To Cart',
+            'Added to your cart',
             style: TextStyle(fontWeight: FontWeight.normal, fontSize: 20),
             textAlign: TextAlign.center,
           ),
@@ -59,10 +54,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             // okay button
             IconButton(
               onPressed: () {
-                // Pop Once to show remove dialog box
                 Navigator.pop(context);
-
-                //pop again to go to prevoiouse Screen\
                 Navigator.pop(context);
               },
               icon: const Icon(Icons.done),
@@ -104,7 +96,20 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                 child: ListView(
                   children: [
                     // image
-                    Image.asset(widget.food.imagePath!, height: 200),
+                    Image.asset(
+                      widget.food.imagePath ?? '',
+                      height: 200,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        height: 200,
+                        alignment: Alignment.center,
+                        color: backgroundColor,
+                        child: Icon(
+                          Icons.ramen_dining,
+                          size: 64,
+                          color: Colors.grey[400],
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 25),
 
                     // rating
@@ -185,7 +190,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Total Price',
+                              quantityCount > 0 ? 'Your total' : 'Price',
                               style: TextStyle(
                                 color: textSecondary,
                                 fontSize: 14,
@@ -193,7 +198,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                             ),
                             SizedBox(height: 5),
                             Text(
-                              "\$${widget.food.price}",
+                              "Rs. ${((widget.food.priceInCents * (quantityCount > 0 ? quantityCount : 1)) / 100).toStringAsFixed(2)}",
                               style: GoogleFonts.dmSerifDisplay(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,

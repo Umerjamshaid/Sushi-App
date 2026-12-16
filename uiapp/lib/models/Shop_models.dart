@@ -1,57 +1,99 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uiapp/models/food_model.dart';
+import 'package:uiapp/models/order_model.dart';
 
 class ShopModels extends ChangeNotifier {
-  // Food Menu
   final List<FoodModel> _foodMenu = [
-    // Salmon
     FoodModel(
       name: "Salmon",
       price: "120.00",
       imagePath: "lib/images/gunkan.png",
-      rating: "5.6",
-      cacategory: "Freash",
+      rating: "4.8",
+      category: "Sushi",
     ),
-
-    //Tuna
     FoodModel(
       name: "Tuna",
-      price: "500.00",
+      price: "480.00",
       imagePath: "lib/images/maki.png",
-      rating: "3.5",
-      cacategory: "Tasty",
+      rating: "4.7",
+      category: "Sushi",
+    ),
+    FoodModel(
+      name: "Salmon Egg Gunkan",
+      price: "360.00",
+      imagePath: "lib/images/salmon_egg.png",
+      rating: "4.9",
+      category: "Sushi",
+    ),
+    FoodModel(
+      name: "Tuna Maki",
+      price: "420.00",
+      imagePath: "lib/images/tuna.png",
+      rating: "4.6",
+      category: "Sushi",
+    ),
+    FoodModel(
+      name: "Seafood Rice Bowl",
+      price: "620.00",
+      imagePath: "lib/images/rice.png",
+      rating: "4.8",
+      category: "Rice",
+    ),
+    FoodModel(
+      name: "Gunkan Platter",
+      price: "780.00",
+      imagePath: "lib/images/gunkan.png",
+      rating: "4.9",
+      category: "Seafood",
     ),
   ];
 
-  List<FoodModel> _cart = [];
+  final List<FoodModel> _cart = [];
+  final Map<FoodModel, int> _quantities = {};
   final List<FoodModel> _favorites = [];
+  OrderModel? _latestOrder;
 
-  // Getter Methods - So we can accses them from around the code
-  List<FoodModel> get foodMenu => _foodMenu;
-  List<FoodModel> get cart => _cart;
-  List<FoodModel> get favorites => _favorites;
+  List<FoodModel> get foodMenu => List.unmodifiable(_foodMenu);
+  List<FoodModel> get cart => List.unmodifiable(_cart);
+  List<FoodModel> get favorites => List.unmodifiable(_favorites);
+  OrderModel? get latestOrder => _latestOrder;
+  int get cartItemCount => _quantities.values.fold(0, (sum, quantity) => sum + quantity);
 
-  // Add To Cart Method
-  void add_to_cart(FoodModel fooditem, int quantity) {
-    for (int i = 0; i < quantity; i++) {
-      _cart.add(fooditem);
+  int quantityFor(FoodModel food) => _quantities[food] ?? 0;
+
+  void addToCart(FoodModel food, [int quantity = 1]) {
+    if (quantity <= 0) return;
+    if (!_quantities.containsKey(food)) {
+      _cart.add(food);
     }
+    _quantities[food] = quantityFor(food) + quantity;
     notifyListeners();
   }
 
-  // And Remove From Cart Method
-  void removefromthecart(FoodModel food) {
+  void incrementCartItem(FoodModel food) => addToCart(food);
+
+  void decrementCartItem(FoodModel food) {
+    final quantity = quantityFor(food);
+    if (quantity <= 1) {
+      removeFromCart(food);
+      return;
+    }
+    _quantities[food] = quantity - 1;
+    notifyListeners();
+  }
+
+  void removeFromCart(FoodModel food) {
     _cart.remove(food);
+    _quantities.remove(food);
     notifyListeners();
   }
 
-  // Clear Cart Method
   void clearCart() {
     _cart.clear();
+    _quantities.clear();
     notifyListeners();
   }
 
-  // Toggle Favorite
   void toggleFavorite(FoodModel food) {
     if (_favorites.contains(food)) {
       _favorites.remove(food);
@@ -61,17 +103,43 @@ class ShopModels extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Check if Favorite
   bool isFavorite(FoodModel food) {
     return _favorites.contains(food);
   }
 
-  // Calculate total price
+  int getSubtotalInCents() {
+    return _cart.fold(
+      0,
+      (total, food) => total + food.priceInCents * quantityFor(food),
+    );
+  }
+
+  OrderModel? placeDemoOrder() {
+    if (_cart.isEmpty) return null;
+
+    final now = DateTime.now();
+    _latestOrder = OrderModel(
+      id: 'SM${now.millisecondsSinceEpoch}',
+      placedAt: now,
+      items: List.unmodifiable(
+        _cart.map(
+          (food) => OrderLineItem(
+            name: food.name,
+            imagePath: food.imagePath,
+            quantity: quantityFor(food),
+            unitPriceInCents: food.priceInCents,
+          ),
+        ),
+      ),
+      totalInCents: getSubtotalInCents(),
+    );
+    _cart.clear();
+    _quantities.clear();
+    notifyListeners();
+    return _latestOrder;
+  }
+
   double getTotalPrice() {
-    double total = 0;
-    for (var item in cart) {
-      total += double.tryParse(item.price) ?? 0;
-    }
-    return total;
+    return getSubtotalInCents() / 100;
   }
 }

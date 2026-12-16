@@ -1,16 +1,23 @@
-# uiapp
+# Sushi Man
 
-A new Flutter project.
+A Flutter sushi-ordering app prototype with a menu, search and category filters,
+favorites, quantity-aware cart, demo checkout, and local order-status preview.
+The interface uses `shadcn_flutter` alongside Flutter Material widgets.
 
-## Getting Started
+## Requirements
 
-This project is a starting point for a Flutter application.
+- Flutter 3.47.0 or newer
+- Dart 3.13.0 or newer
 
-A few resources to get you started if this is your first Flutter project:
+## Run
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```sh
+cd uiapp
+flutter pub get
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Prototype behavior
+
+Checkout creates an order in local app state. It does not collect card details,
+process a payment, connect to a delivery service, or provide live tracking.
