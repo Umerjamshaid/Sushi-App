@@ -108,7 +108,9 @@ class OrderConfirmationScreen extends StatelessWidget {
                                 label:
                                     '${ShopModels.demoPromoCode} demo discount',
                                 amountInPaisa: -order.discountInPaisa,
-                                amountColor: Colors.green[700],
+                                amountColor: colors.brightness == Brightness.dark
+                                    ? Colors.green[300]
+                                    : Colors.green[800],
                               ),
                             ],
                             const Divider(height: 18),
