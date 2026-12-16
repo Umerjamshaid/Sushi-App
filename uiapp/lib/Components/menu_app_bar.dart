@@ -97,7 +97,9 @@ class MenuAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Icons.shopping_bag_outlined,
                 color: colors.onSurface,
               ),
-              tooltip: 'Open cart',
+              tooltip: cartCount == 0
+                  ? 'Open cart'
+                  : 'Open cart, $cartCount ${cartCount == 1 ? 'item' : 'items'}',
               onPressed: onCartTap,
             ),
             if (cartCount > 0)

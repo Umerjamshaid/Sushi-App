@@ -150,7 +150,9 @@ class OrderTrackingScreen extends StatelessWidget {
                       _timelineStep(
                         context: context,
                         title: OrderStatus.values[index].label,
-                        subtitle: _statusDescription(index, order.status.index),
+                        subtitle: OrderStatus.values[index].descriptionFor(
+                          order.status,
+                        ),
                         isActive: index <= order.status.index,
                         isConnectorActive:
                             index < order.status.index,
@@ -174,10 +176,9 @@ class OrderTrackingScreen extends StatelessWidget {
                       ),
                     const SizedBox(height: 9),
                     OutlinedButton.icon(
-                      onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                      onPressed: () => Navigator.popUntil(
                         context,
-                        '/menu_screen',
-                        (route) => route.isFirst,
+                        ModalRoute.withName('/menu_screen'),
                       ),
                       icon: const Icon(Icons.restaurant_menu),
                       label: const Text('Back to menu'),
@@ -306,15 +307,4 @@ class OrderTrackingScreen extends StatelessWidget {
   String _shortId(String id) =>
       id.length > 6 ? id.substring(id.length - 6) : id;
 
-  String _statusDescription(int index, int currentIndex) {
-    if (index < currentIndex) return 'Completed in this local demo preview.';
-    if (index > currentIndex) return 'Not simulated yet.';
-    if (index == OrderStatus.placed.index) {
-      return 'This order is saved in local app memory.';
-    }
-    if (index == OrderStatus.delivered.index) {
-      return 'The demo order journey is complete.';
-    }
-    return 'Current simulated demo step.';
-  }
 }

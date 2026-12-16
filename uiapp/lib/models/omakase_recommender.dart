@@ -40,15 +40,36 @@ class OmakaseRecommender {
         return first.id.compareTo(second.id);
       });
 
-    final recommendations = <FoodModel>[];
-    var remainingBudget = preferences.budgetInPaisa;
-    for (final food in candidates) {
-      if (food.priceInPaisa > remainingBudget) continue;
-      recommendations.add(food);
-      remainingBudget -= food.priceInPaisa;
-      if (recommendations.length == 3) break;
+    var bestSet = <FoodModel>[];
+    var bestScore = -1;
+
+    void search(int start, int remainingBudget, List<FoodModel> selected) {
+      final score = selected.fold<int>(
+        0,
+        (total, food) => total + _score(food, preferences),
+      );
+      if (score > bestScore ||
+          (score == bestScore && selected.length > bestSet.length)) {
+        bestScore = score;
+        bestSet = List.of(selected);
+      }
+
+      if (selected.length == 3) return;
+      for (var index = start; index < candidates.length; index++) {
+        final food = candidates[index];
+        if (food.priceInPaisa > remainingBudget) continue;
+        selected.add(food);
+        search(
+          index + 1,
+          remainingBudget - food.priceInPaisa,
+          selected,
+        );
+        selected.removeLast();
+      }
     }
-    return List.unmodifiable(recommendations);
+
+    search(0, preferences.budgetInPaisa, []);
+    return List.unmodifiable(bestSet);
   }
 
   int _score(FoodModel food, OmakasePreferences preferences) {

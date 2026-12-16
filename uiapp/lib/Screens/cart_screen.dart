@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:uiapp/Components/money_summary_row.dart';
 import 'package:uiapp/Themes/Colors.dart';
 import 'package:uiapp/models/Shop_models.dart';
 import 'package:uiapp/models/food_model.dart';
@@ -50,39 +51,32 @@ class _CartScreenState extends State<CartScreen> {
             ? _emptyCart(context)
             : SafeArea(
                 top: false,
-                child: Column(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '${shop.cartItemCount} ${shop.cartItemCount == 1 ? 'item' : 'items'} · Freshly made for you',
-                          style: GoogleFonts.dmSans(
-                            color: colors.onSurfaceVariant,
-                            fontSize: 13,
-                          ),
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 18),
+                      child: Text(
+                        '${shop.cartItemCount} ${shop.cartItemCount == 1 ? 'item' : 'items'} · Freshly made for you',
+                        style: GoogleFonts.dmSans(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 13,
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
-                        itemCount: shop.cart.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final food = shop.cart[index];
-                          return _CartItem(
-                            food: food,
-                            quantity: shop.quantityFor(food),
-                            onIncrement: () => shop.incrementCartItem(food),
-                            onDecrement: () => shop.decrementCartItem(food),
-                            onRemove: () => shop.removeFromCart(food),
-                          );
-                        },
+                    for (var index = 0; index < shop.cart.length; index++) ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      _CartItem(
+                        food: shop.cart[index],
+                        quantity: shop.quantityFor(shop.cart[index]),
+                        onIncrement: () =>
+                            shop.incrementCartItem(shop.cart[index]),
+                        onDecrement: () =>
+                            shop.decrementCartItem(shop.cart[index]),
+                        onRemove: () => shop.removeFromCart(shop.cart[index]),
                       ),
-                    ),
+                    ],
+                    const SizedBox(height: 14),
                     _cartSummary(shop),
                   ],
                 ),
@@ -110,10 +104,11 @@ class _CartScreenState extends State<CartScreen> {
                   Expanded(
                     child: TextField(
                       controller: _promoController,
+                      onSubmitted: (_) => _applyPromoCode(shop),
                       textCapitalization: TextCapitalization.characters,
                       decoration: const InputDecoration(
                         labelText: 'Demo promo code',
-                        hintText: 'Try ROLL10',
+                        hintText: 'Try ${ShopModels.demoPromoCode}',
                         isDense: true,
                         border: OutlineInputBorder(),
                       ),
@@ -122,18 +117,7 @@ class _CartScreenState extends State<CartScreen> {
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
                     tooltip: 'Apply demo code',
-                    onPressed: () {
-                      final applied = shop.applyPromoCode(_promoController.text);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            applied
-                                ? 'ROLL10 demo discount applied.'
-                                : 'That demo code is not valid. Try ROLL10.',
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: () => _applyPromoCode(shop),
                     icon: const Icon(Icons.arrow_forward),
                   ),
                 ],
@@ -142,7 +126,7 @@ class _CartScreenState extends State<CartScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: InputChip(
-                  label: const Text('ROLL10 · 10% demo discount'),
+                  label: Text('${ShopModels.demoPromoCode} · 10% demo discount'),
                   onDeleted: () {
                     shop.removePromoCode();
                     _promoController.clear();
@@ -150,31 +134,36 @@ class _CartScreenState extends State<CartScreen> {
                 ),
               ),
             const SizedBox(height: 14),
-            _summaryLine('Subtotal', shop.getSubtotalInPaisa()),
+            MoneySummaryRow(
+              label: 'Subtotal',
+              amountInPaisa: shop.getSubtotalInPaisa(),
+            ),
             const SizedBox(height: 6),
-            _summaryLine(
-              shop.getDeliveryFeeInPaisa() == 0 ? 'Delivery · free' : 'Delivery',
-              shop.getDeliveryFeeInPaisa(),
+            MoneySummaryRow(
+              label: shop.getDeliveryFeeInPaisa() == 0
+                  ? 'Delivery · free'
+                  : 'Delivery',
+              amountInPaisa: shop.getDeliveryFeeInPaisa(),
             ),
             if (shop.getDiscountInPaisa() > 0) ...[
               const SizedBox(height: 6),
-              _summaryLine(
-                'Demo discount',
-                -shop.getDiscountInPaisa(),
-                valueColor: Colors.green[700],
+              MoneySummaryRow(
+                label: 'Demo discount',
+                amountInPaisa: -shop.getDiscountInPaisa(),
+                amountColor: Colors.green[700],
               ),
             ],
             const Divider(height: 22),
-            _summaryLine(
-              'Total',
-              shop.getTotalInPaisa(),
+            MoneySummaryRow(
+              label: 'Total',
+              amountInPaisa: shop.getTotalInPaisa(),
               emphasized: true,
             ),
             const SizedBox(height: 5),
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Free delivery from Rs. 1,500 · no tax is calculated in this demo.',
+                'Free delivery from ${formatPaisa(ShopModels.freeDeliveryThresholdInPaisa)} · no tax is calculated in this demo.',
                 style: GoogleFonts.dmSans(
                   fontSize: 10,
                   color: colors.onSurfaceVariant,
@@ -206,29 +195,17 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _summaryLine(
-    String label,
-    int amountInPaisa, {
-    bool emphasized = false,
-    Color? valueColor,
-  }) {
-    final style = GoogleFonts.dmSans(
-      fontWeight: emphasized ? FontWeight.w800 : FontWeight.w500,
-      fontSize: emphasized ? 15 : 12,
-    );
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: style),
-        Text(
-          amountInPaisa < 0
-              ? '-${_formatPaisa(-amountInPaisa)}'
-              : _formatPaisa(amountInPaisa),
-          style: style.copyWith(
-            color: valueColor ?? (emphasized ? primaryColor : null),
-          ),
+  void _applyPromoCode(ShopModels shop) {
+    final applied = shop.applyPromoCode(_promoController.text);
+    FocusScope.of(context).unfocus();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          applied
+              ? '${ShopModels.demoPromoCode} demo discount applied.'
+              : 'That demo code is not valid. Try ${ShopModels.demoPromoCode}.',
         ),
-      ],
+      ),
     );
   }
 
@@ -283,7 +260,6 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  String _formatPaisa(int paisa) => formatPaisa(paisa);
 }
 
 class _CartItem extends StatelessWidget {
@@ -415,14 +391,13 @@ class _QuantityButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 30,
-      height: 30,
+      width: 48,
+      height: 48,
       child: IconButton.filledTonal(
         tooltip: label,
         onPressed: onPressed,
         padding: EdgeInsets.zero,
         iconSize: 15,
-        visualDensity: VisualDensity.compact,
         icon: Icon(icon),
       ),
     );

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:uiapp/Components/money_summary_row.dart';
 import 'package:uiapp/models/Shop_models.dart';
-import 'package:uiapp/models/money.dart';
 
 class OrderConfirmationScreen extends StatelessWidget {
   const OrderConfirmationScreen({super.key});
@@ -86,39 +86,38 @@ class OrderConfirmationScreen extends StatelessWidget {
                         child: Column(
                           children: [
                             for (final item in order.items) ...[
-                              _summaryLine(
-                                context,
-                                '${item.quantity} × ${item.name}',
-                                item.totalInPaisa,
+                              MoneySummaryRow(
+                                label: '${item.quantity} × ${item.name}',
+                                amountInPaisa: item.totalInPaisa,
                               ),
                               const SizedBox(height: 9),
                             ],
                             const Divider(height: 17),
-                            _summaryLine(
-                              context,
-                              'Subtotal',
-                              order.subtotalInPaisa,
+                            MoneySummaryRow(
+                              label: 'Subtotal',
+                              amountInPaisa: order.subtotalInPaisa,
                             ),
                             const SizedBox(height: 8),
-                            _summaryLine(
-                              context,
-                              'Delivery',
-                              order.deliveryFeeInPaisa,
+                            MoneySummaryRow(
+                              label: 'Delivery',
+                              amountInPaisa: order.deliveryFeeInPaisa,
                             ),
                             if (order.discountInPaisa > 0) ...[
                               const SizedBox(height: 8),
-                              _summaryLine(
-                                context,
-                                'ROLL10 demo discount',
-                                -order.discountInPaisa,
+                              MoneySummaryRow(
+                                label:
+                                    '${ShopModels.demoPromoCode} demo discount',
+                                amountInPaisa: -order.discountInPaisa,
+                                amountColor: Colors.green[700],
                               ),
                             ],
                             const Divider(height: 18),
-                            _summaryLine(
-                              context,
-                              'Total',
-                              order.totalInPaisa,
-                              isTotal: true,
+                            MoneySummaryRow(
+                              label: 'Total',
+                              amountInPaisa: order.totalInPaisa,
+                              emphasized: true,
+                              labelColor: colors.onSurface,
+                              amountColor: colors.primary,
                             ),
                           ],
                         ),
@@ -147,10 +146,9 @@ class OrderConfirmationScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       TextButton(
-                        onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                        onPressed: () => Navigator.popUntil(
                           context,
-                          '/menu_screen',
-                          (route) => route.isFirst,
+                          ModalRoute.withName('/menu_screen'),
                         ),
                         child: const Text('Back to menu'),
                       ),
@@ -168,39 +166,6 @@ class OrderConfirmationScreen extends StatelessWidget {
                 ),
         );
       },
-    );
-  }
-
-  Widget _summaryLine(
-    BuildContext context,
-    String label,
-    int amountInPaisa, {
-    bool isTotal = false,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: GoogleFonts.dmSans(
-              color: isTotal ? colors.onSurface : colors.onSurfaceVariant,
-              fontSize: isTotal ? 14 : 12,
-              fontWeight: isTotal ? FontWeight.w800 : FontWeight.w500,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          formatPaisa(amountInPaisa),
-          style: GoogleFonts.dmSans(
-            color: isTotal ? colors.primary : colors.onSurface,
-            fontSize: isTotal ? 15 : 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
     );
   }
 

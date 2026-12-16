@@ -15,6 +15,32 @@ void main() {
 
     expect(results, isNotEmpty);
     expect(results.every((food) => food.dietaryTags.contains('Vegan')), isTrue);
+
+    final nameResults = filterMenu(
+      menu: menu,
+      query: 'nigiri',
+      category: 'All',
+      filters: const MenuFilters(),
+    );
+    expect(nameResults.map((food) => food.id), ['salmon-nigiri']);
+  });
+
+  test('search treats a plural rolls query as matching roll dishes', () {
+    final results = filterMenu(
+      menu: menu,
+      query: 'rolls',
+      category: 'All',
+      filters: const MenuFilters(),
+    );
+
+    expect(
+      results.map((food) => food.id),
+      containsAll([
+        'crunchy-prawn-roll',
+        'avocado-cucumber-roll',
+        'spicy-tuna-roll',
+      ]),
+    );
   });
 
   test('category, rating, price, and dietary filters combine', () {

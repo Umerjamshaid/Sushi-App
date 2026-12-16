@@ -52,14 +52,18 @@ List<FoodModel> filterMenu({
   required MenuFilters filters,
 }) {
   final normalizedQuery = query.trim().toLowerCase();
+  final queryTokens = _searchTokens(normalizedQuery);
   final maximumPrice = filters.maximumPriceInPaisa;
   final matches = menu.where((food) {
     final matchesCategory = category == 'All' || food.category == category;
     final searchableText =
         '${food.name} ${food.category} ${food.dietaryTags.join(' ')}'
             .toLowerCase();
-    final matchesQuery =
-        normalizedQuery.isEmpty || searchableText.contains(normalizedQuery);
+    final searchableTokens = _searchTokens(searchableText).toSet();
+    final matchesQuery = normalizedQuery.isEmpty ||
+        searchableText.contains(normalizedQuery) ||
+        (queryTokens.isNotEmpty &&
+            queryTokens.every(searchableTokens.contains));
     final matchesRating = food.rating >= filters.minimumRating;
     final matchesPrice =
         maximumPrice == null || food.priceInPaisa <= maximumPrice;
@@ -84,4 +88,22 @@ List<FoodModel> filterMenu({
       break;
   }
   return List.unmodifiable(matches);
+}
+
+List<String> _searchTokens(String value) => value
+    .split(RegExp(r'[^a-z0-9]+'))
+    .where((token) => token.isNotEmpty)
+    .map(_singularize)
+    .toList();
+
+String _singularize(String token) {
+  if (token.endsWith('ies') && token.length > 3) {
+    return '${token.substring(0, token.length - 3)}y';
+  }
+  if (token.endsWith('s') &&
+      !token.endsWith('ss') &&
+      token.length > 3) {
+    return token.substring(0, token.length - 1);
+  }
+  return token;
 }

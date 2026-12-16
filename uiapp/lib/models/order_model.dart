@@ -14,6 +14,23 @@ extension OrderStatusLabel on OrderStatus {
     OrderStatus.onTheWay => 'On the way',
     OrderStatus.delivered => 'Delivered',
   };
+
+  String descriptionFor(OrderStatus currentStatus) {
+    final stageDescription = switch (this) {
+      OrderStatus.placed => 'The order is saved in local app memory.',
+      OrderStatus.confirmed => 'The kitchen would confirm this demo order.',
+      OrderStatus.preparing => 'The dishes would be prepared in this step.',
+      OrderStatus.onTheWay => 'This step represents a delivery journey.',
+      OrderStatus.delivered => 'The demo order journey is complete.',
+    };
+    if (currentStatus.index < index) {
+      return 'Not simulated yet. $stageDescription';
+    }
+    if (currentStatus.index > index) {
+      return 'Completed in the local demo preview. $stageDescription';
+    }
+    return 'Current simulated demo step. $stageDescription';
+  }
 }
 
 class OrderLineItem {

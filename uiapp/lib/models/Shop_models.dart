@@ -3,8 +3,10 @@ import 'package:uiapp/models/food_model.dart';
 import 'package:uiapp/models/order_model.dart';
 
 class ShopModels extends ChangeNotifier {
+  static const int passportStampsPerReward = 8;
   static const int standardDeliveryFeeInPaisa = 12000;
   static const int freeDeliveryThresholdInPaisa = 150000;
+  static const String demoPromoCode = 'ROLL10';
 
   final List<FoodModel> _foodMenu = [
     FoodModel(
@@ -137,8 +139,9 @@ class ShopModels extends ChangeNotifier {
   String? get appliedPromoCode => _appliedPromoCode;
   int get cartItemCount =>
       _quantities.values.fold(0, (sum, quantity) => sum + quantity);
-  int get passportStamps => _demoOrdersPlaced % 8;
-  int get passportRewardsEarned => _demoOrdersPlaced ~/ 8;
+  int get passportStamps => _demoOrdersPlaced % passportStampsPerReward;
+  int get passportRewardsEarned =>
+      _demoOrdersPlaced ~/ passportStampsPerReward;
 
   int quantityFor(FoodModel food) => _quantities[food] ?? 0;
 
@@ -166,6 +169,7 @@ class ShopModels extends ChangeNotifier {
   void removeFromCart(FoodModel food) {
     _cart.remove(food);
     _quantities.remove(food);
+    if (_cart.isEmpty) _appliedPromoCode = null;
     notifyListeners();
   }
 
@@ -201,7 +205,7 @@ class ShopModels extends ChangeNotifier {
   }
 
   int getDiscountInPaisa() {
-    if (_appliedPromoCode != 'ROLL10') return 0;
+    if (_appliedPromoCode != demoPromoCode) return 0;
     return getSubtotalInPaisa() ~/ 10;
   }
 
@@ -212,8 +216,10 @@ class ShopModels extends ChangeNotifier {
   }
 
   bool applyPromoCode(String code) {
-    if (code.trim().toUpperCase() != 'ROLL10' || _cart.isEmpty) return false;
-    _appliedPromoCode = 'ROLL10';
+    if (code.trim().toUpperCase() != demoPromoCode || _cart.isEmpty) {
+      return false;
+    }
+    _appliedPromoCode = demoPromoCode;
     notifyListeners();
     return true;
   }

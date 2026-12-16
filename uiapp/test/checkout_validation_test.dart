@@ -17,8 +17,13 @@ void main() {
 
   test('requires a complete delivery address', () {
     expect(CheckoutValidation.deliveryAddress('Main St'), isNotNull);
+    expect(CheckoutValidation.deliveryAddress('--------'), isNotNull);
     expect(
       CheckoutValidation.deliveryAddress('12 Main Street, Karachi'),
+      isNull,
+    );
+    expect(
+      CheckoutValidation.deliveryAddress('شارع النور، ١٢'),
       isNull,
     );
   });

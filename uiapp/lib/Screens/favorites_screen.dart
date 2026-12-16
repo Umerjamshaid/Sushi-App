@@ -20,7 +20,13 @@ class FavoritesScreen extends StatelessWidget {
           backgroundColor: colors.surface,
           elevation: 0,
           leading: IconButton(
-            icon: SvgPicture.asset('lib/images/icons_svg/arrow_left_long.svg'),
+            icon: SvgPicture.asset(
+              'lib/images/icons_svg/arrow_left_long.svg',
+              colorFilter: ColorFilter.mode(
+                colors.onSurface,
+                BlendMode.srcIn,
+              ),
+            ),
             onPressed: () => Navigator.pop(context),
           ),
           title: Text(

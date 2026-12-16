@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:uiapp/Components/delivery_details_fields.dart';
+import 'package:uiapp/Components/money_summary_row.dart';
 import 'package:uiapp/Themes/Colors.dart';
 import 'package:uiapp/models/Shop_models.dart';
 import 'package:uiapp/models/app_settings.dart';
-import 'package:uiapp/models/checkout_validation.dart';
 import 'package:uiapp/models/money.dart';
+import 'package:uiapp/models/order_model.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
@@ -19,6 +21,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late final TextEditingController _addressController;
+  OrderModel? _placedOrder;
 
   @override
   void initState() {
@@ -42,7 +45,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Consumer<ShopModels>(
       builder: (context, shop, child) {
         final colors = Theme.of(context).colorScheme;
-        final hasItems = shop.cart.isNotEmpty;
+        final hasItems = shop.cart.isNotEmpty || _placedOrder != null;
         return Scaffold(
           backgroundColor: colors.surface,
           appBar: AppBar(
@@ -76,7 +79,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ),
                         const SizedBox(height: 19),
-                        _orderSummary(shop),
+                        _orderSummary(shop, _placedOrder),
                         const SizedBox(height: 22),
                         Text(
                           'Delivery details',
@@ -86,43 +89,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _nameController,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Recipient name',
-                            prefixIcon: Icon(Icons.person_outline),
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: CheckoutValidation.recipientName,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Contact number',
-                            prefixIcon: Icon(Icons.phone_outlined),
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: CheckoutValidation.phoneNumber,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _addressController,
-                          textCapitalization: TextCapitalization.sentences,
-                          minLines: 2,
-                          maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Delivery address',
-                            hintText: 'Street, area, building or landmark',
-                            alignLabelWithHint: true,
-                            prefixIcon: Icon(Icons.location_on_outlined),
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: CheckoutValidation.deliveryAddress,
+                        DeliveryDetailsFields(
+                          nameController: _nameController,
+                          phoneController: _phoneController,
+                          addressController: _addressController,
                         ),
                         const SizedBox(height: 16),
                         Container(
@@ -144,13 +114,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         SizedBox(
                           height: 52,
                           child: FilledButton(
-                            onPressed: () => _placeDemoOrder(shop),
+                            onPressed: _placedOrder == null
+                                ? () => _placeDemoOrder(shop)
+                                : null,
                             style: FilledButton.styleFrom(
                               backgroundColor: primaryColor,
                               foregroundColor: Colors.white,
                             ),
                             child: Text(
-                              'Place demo order · ${_formatPaisa(shop.getTotalInPaisa())}',
+                              'Place demo order · '
+                              '${_formatPaisa(_placedOrder?.totalInPaisa ?? shop.getTotalInPaisa())}',
                               style: GoogleFonts.dmSans(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -167,8 +140,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
-  Widget _orderSummary(ShopModels shop) {
+  Widget _orderSummary(ShopModels shop, OrderModel? placedOrder) {
     final colors = Theme.of(context).colorScheme;
+    final itemCount = placedOrder?.itemCount ?? shop.cartItemCount;
+    final subtotalInPaisa =
+        placedOrder?.subtotalInPaisa ?? shop.getSubtotalInPaisa();
+    final deliveryFeeInPaisa =
+        placedOrder?.deliveryFeeInPaisa ?? shop.getDeliveryFeeInPaisa();
+    final discountInPaisa =
+        placedOrder?.discountInPaisa ?? shop.getDiscountInPaisa();
+    final totalInPaisa = placedOrder?.totalInPaisa ?? shop.getTotalInPaisa();
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
@@ -177,66 +158,50 @@ class _PaymentScreenState extends State<PaymentScreen> {
       ),
       child: Column(
         children: [
-          for (final food in shop.cart) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${shop.quantityFor(food)} × ${food.name}',
-                    style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                Text(
-                  _formatPaisa(food.priceInPaisa * shop.quantityFor(food)),
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
+          if (placedOrder != null)
+            for (final item in placedOrder.items) ...[
+              MoneySummaryRow(
+                label: '${item.quantity} × ${item.name}',
+                amountInPaisa: item.totalInPaisa,
+              ),
+              const SizedBox(height: 12),
+            ]
+          else
+            for (final food in shop.cart) ...[
+              MoneySummaryRow(
+                label: '${shop.quantityFor(food)} × ${food.name}',
+                amountInPaisa: food.priceInPaisa * shop.quantityFor(food),
+              ),
+              const SizedBox(height: 12),
+            ],
           const Divider(height: 18),
-          _summaryLine('Subtotal', shop.getSubtotalInPaisa()),
+          MoneySummaryRow(
+            label: 'Subtotal',
+            amountInPaisa: subtotalInPaisa,
+          ),
           const SizedBox(height: 8),
-          _summaryLine('Delivery', shop.getDeliveryFeeInPaisa()),
-          if (shop.getDiscountInPaisa() > 0) ...[
+          MoneySummaryRow(
+            label: 'Delivery',
+            amountInPaisa: deliveryFeeInPaisa,
+          ),
+          if (discountInPaisa > 0) ...[
             const SizedBox(height: 8),
-            _summaryLine('ROLL10 demo discount', -shop.getDiscountInPaisa()),
+            MoneySummaryRow(
+              label: '${ShopModels.demoPromoCode} demo discount',
+              amountInPaisa: -discountInPaisa,
+              amountColor: Colors.green[700],
+            ),
           ],
           const Divider(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Total · ${shop.cartItemCount} items',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                _formatPaisa(shop.getTotalInPaisa()),
-                style: GoogleFonts.dmSans(
-                  color: primaryColor,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
+          MoneySummaryRow(
+            label: 'Total · $itemCount ${itemCount == 1 ? 'item' : 'items'}',
+            amountInPaisa: totalInPaisa,
+            emphasized: true,
+            labelColor: colors.onSurface,
+            amountColor: primaryColor,
           ),
         ],
       ),
-    );
-  }
-
-  Widget _summaryLine(String label, int amountInPaisa) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: GoogleFonts.dmSans(fontSize: 12)),
-        Text(
-          amountInPaisa < 0
-              ? '-${_formatPaisa(-amountInPaisa)}'
-              : _formatPaisa(amountInPaisa),
-          style: GoogleFonts.dmSans(fontSize: 12),
-        ),
-      ],
     );
   }
 
@@ -275,6 +240,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
     if (order == null) return;
 
+    setState(() => _placedOrder = order);
     Navigator.pushReplacementNamed(context, '/order_confirmation_screen');
   }
 

@@ -8,6 +8,7 @@ import 'package:uiapp/Components/search_bar_widget.dart';
 import 'package:uiapp/Screens/Food_detail_Screen.dart';
 import 'package:uiapp/Themes/Colors.dart';
 import 'package:uiapp/models/Shop_models.dart';
+import 'package:uiapp/models/app_settings.dart';
 import 'package:uiapp/models/food_model.dart';
 import 'package:uiapp/models/menu_filter.dart';
 
@@ -180,48 +181,65 @@ class _MenuScreenState extends State<MenuScreen> {
       };
 
   Future<void> _showDeliveryLocation() {
+    final settings = context.read<AppSettings>();
+    var selectedCity = settings.deliveryCity;
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Delivery location',
-                style: GoogleFonts.dmSans(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Delivery location',
+                  style: GoogleFonts.dmSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Your current delivery area',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                const SizedBox(height: 8),
+                Text(
+                  'Choose a demo location. Delivery availability is not checked.',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 18),
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.location_on_outlined, color: primaryColor),
-                title: Text('Karachi'),
-                subtitle: Text('Pakistan · Demo location'),
-                trailing: Icon(Icons.check_circle, color: primaryColor),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Done'),
+                const SizedBox(height: 12),
+                for (final city in ['Karachi', 'Lahore', 'Islamabad'])
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.location_on_outlined,
+                      color: primaryColor,
+                    ),
+                    title: Text(city),
+                    subtitle: const Text('Pakistan · Demo location'),
+                    trailing: selectedCity == city
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: primaryColor,
+                          )
+                        : null,
+                    onTap: () => setModalState(() => selectedCity = city),
+                  ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () {
+                      settings.setDeliveryCity(selectedCity);
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Use this demo location'),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -231,6 +249,7 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopModels>();
+    final settings = context.watch<AppSettings>();
     final colors = Theme.of(context).colorScheme;
     final categories = <String>{
       'All',
@@ -325,8 +344,8 @@ class _MenuScreenState extends State<MenuScreen> {
         ),
       ),
       appBar: MenuAppBar(
-        location: 'Karachi',
-        subtitle: 'Delivering to you',
+        location: settings.deliveryCity,
+        subtitle: 'Demo delivery area',
         cartCount: shop.cartItemCount,
         onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
         onCartTap: () => Navigator.pushNamed(context, '/cart_screen'),
@@ -623,7 +642,7 @@ class _MenuScreenState extends State<MenuScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${shop.passportStamps}/8 session stamps · demo progress',
+                      '${shop.passportStamps}/${ShopModels.passportStampsPerReward} session stamps · demo progress',
                       style: GoogleFonts.dmSans(
                         color: colors.onSurfaceVariant,
                         fontSize: 10,
@@ -635,7 +654,8 @@ class _MenuScreenState extends State<MenuScreen> {
               SizedBox(
                 width: 46,
                 child: LinearProgressIndicator(
-                  value: shop.passportStamps / 8,
+                  value: shop.passportStamps /
+                      ShopModels.passportStampsPerReward,
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(99),
                 ),

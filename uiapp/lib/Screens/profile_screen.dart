@@ -110,7 +110,9 @@ class ProfileScreen extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.favorite_border),
                 title: const Text('Saved dishes'),
-                subtitle: Text('${shop.favorites.length} favorites'),
+                subtitle: Text(
+                  '${shop.favorites.length} ${shop.favorites.length == 1 ? 'favorite' : 'favorites'}',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pushNamed(context, '/favorites_screen'),
               ),
@@ -199,7 +201,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            '$stamps of 8 demo stamps · ${shop.passportRewardsEarned} demo ${shop.passportRewardsEarned == 1 ? 'reward' : 'rewards'} earned',
+            '$stamps of ${ShopModels.passportStampsPerReward} demo stamps · ${shop.passportRewardsEarned} demo ${shop.passportRewardsEarned == 1 ? 'reward' : 'rewards'} earned',
             style: GoogleFonts.dmSans(
               color: Colors.white70,
               fontSize: 11,
@@ -209,7 +211,7 @@ class ProfileScreen extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
             child: LinearProgressIndicator(
-              value: stamps / 8,
+              value: stamps / ShopModels.passportStampsPerReward,
               minHeight: 8,
               backgroundColor: Colors.white.withValues(alpha: 0.18),
               valueColor: AlwaysStoppedAnimation<Color>(
@@ -221,7 +223,7 @@ class ProfileScreen extends StatelessWidget {
           Text(
             stamps == 0
                 ? 'Your next local demo stamp starts with your next order.'
-                : '${8 - stamps} more ${8 - stamps == 1 ? 'stamp' : 'stamps'} until a demo reward.',
+                : '${ShopModels.passportStampsPerReward - stamps} more ${ShopModels.passportStampsPerReward - stamps == 1 ? 'stamp' : 'stamps'} until a demo reward.',
             style: GoogleFonts.dmSans(
               color: Colors.white70,
               fontSize: 10,

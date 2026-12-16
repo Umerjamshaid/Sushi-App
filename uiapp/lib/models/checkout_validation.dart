@@ -19,7 +19,9 @@ class CheckoutValidation {
   }
 
   static String? deliveryAddress(String? value) {
-    if (value == null || value.trim().length < 8) {
+    final address = value?.trim() ?? '';
+    if (address.length < 8 ||
+        !RegExp(r'\p{L}', unicode: true).hasMatch(address)) {
       return 'Enter a complete delivery address.';
     }
     return null;

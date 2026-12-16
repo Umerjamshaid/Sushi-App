@@ -243,7 +243,7 @@ class _OmakaseScreenState extends State<OmakaseScreen> {
                   _formatPaisa(tastingTotal),
                   style: GoogleFonts.dmSans(
                     fontWeight: FontWeight.w800,
-                    color: primaryColor,
+                    color: colors.primary,
                   ),
                 ),
               ],
@@ -373,7 +373,7 @@ class _OmakaseScreenState extends State<OmakaseScreen> {
             food.formattedPrice,
             style: GoogleFonts.dmSans(
               fontWeight: FontWeight.w700,
-              color: primaryColor,
+              color: Theme.of(context).colorScheme.primary,
               fontSize: 12,
             ),
           ),

@@ -29,11 +29,23 @@ void main() {
       expect(shop.cartItemCount, 0);
     });
 
+    test('decrementing a multi-quantity item keeps it in the cart', () {
+      final shop = ShopModels();
+      final food = shop.foodMenu.first;
+      shop.addToCart(food, 2);
+
+      shop.decrementCartItem(food);
+
+      expect(shop.quantityFor(food), 1);
+      expect(shop.cartItemCount, 1);
+      expect(shop.cart, [food]);
+    });
+
     test('clearCart removes item quantities and promo code', () {
       final shop = ShopModels();
       final food = shop.foodMenu.first;
       shop.addToCart(food, 2);
-      shop.applyPromoCode('ROLL10');
+      shop.applyPromoCode(ShopModels.demoPromoCode);
 
       shop.clearCart();
 
@@ -49,7 +61,7 @@ void main() {
       shop.addToCart(food, 2);
 
       expect(shop.getDeliveryFeeInPaisa(), ShopModels.standardDeliveryFeeInPaisa);
-      expect(shop.applyPromoCode('ROLL10'), isTrue);
+      expect(shop.applyPromoCode(ShopModels.demoPromoCode), isTrue);
       expect(shop.getDiscountInPaisa(), food.priceInPaisa * 2 ~/ 10);
       expect(
         shop.getTotalInPaisa(),
@@ -60,15 +72,42 @@ void main() {
       expect(shop.applyPromoCode('NOPE'), isFalse);
     });
 
-    test('free delivery applies at the threshold', () {
+    test('free delivery starts at exact threshold and is charged just below', () {
       final shop = ShopModels();
-      shop.addToCart(shop.foodMenu.first, 13);
-
-      expect(
-        shop.getSubtotalInPaisa(),
-        greaterThanOrEqualTo(ShopModels.freeDeliveryThresholdInPaisa),
+      final seafood = shop.foodMenu.singleWhere(
+        (food) => food.id == 'seafood-rice-bowl',
       );
+      final salmonEgg = shop.foodMenu.singleWhere(
+        (food) => food.id == 'salmon-egg-gunkan',
+      );
+      final spicyTuna = shop.foodMenu.singleWhere(
+        (food) => food.id == 'spicy-tuna-roll',
+      );
+      shop.addToCart(seafood);
+      shop.addToCart(salmonEgg);
+
+      expect(shop.getSubtotalInPaisa(), 98000);
+      expect(
+        shop.getDeliveryFeeInPaisa(),
+        ShopModels.standardDeliveryFeeInPaisa,
+      );
+      shop.addToCart(spicyTuna);
+
+      expect(shop.getSubtotalInPaisa(), ShopModels.freeDeliveryThresholdInPaisa);
       expect(shop.getDeliveryFeeInPaisa(), 0);
+    });
+
+    test('removing the final item clears the applied promo code', () {
+      final shop = ShopModels();
+      final food = shop.foodMenu.first;
+      shop.addToCart(food);
+      expect(shop.applyPromoCode(ShopModels.demoPromoCode), isTrue);
+
+      shop.decrementCartItem(food);
+
+      expect(shop.appliedPromoCode, isNull);
+      shop.addToCart(food);
+      expect(shop.getDiscountInPaisa(), 0);
     });
   });
 

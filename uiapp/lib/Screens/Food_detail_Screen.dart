@@ -214,94 +214,16 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                 padding: const EdgeInsets.all(25),
                 child: Column(
                   children: [
-                    // Price & Quantity Row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // 💰 Price Section
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              quantityCount > 0 ? 'Your total' : 'Price',
-                              style: TextStyle(
-                                color: colors.onSurfaceVariant,
-                                fontSize: 14,
-                              ),
-                            ),
-                            SizedBox(height: 5),
-                            Text(
-                              formatPaisa(
-                                widget.food.priceInPaisa *
-                                    (quantityCount > 0 ? quantityCount : 1),
-                              ),
-                              style: GoogleFonts.dmSerifDisplay(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: primaryColor,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        // 🔢 Quantity Selector
-                        Container(
-                          padding: EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            children: [
-                              IconButton.filled(
-                                tooltip: 'Decrease quantity',
-                                onPressed: quantityCount > 0
-                                    ? decrementQuantity
-                                    : null,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: primaryColor,
-                                  foregroundColor: Colors.white,
-                                ),
-                                icon: const Icon(Icons.remove),
-                              ),
-
-                              // Quantity Display
-                              Container(
-                                width: 50,
-                                alignment: Alignment.center,
-                                child: Text(
-                                  quantityCount.toString(),
-                                  style: TextStyle(
-                                    color: colors.onSurface,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 20,
-                                  ),
-                                ),
-                              ),
-
-                              IconButton.filled(
-                                tooltip: 'Increase quantity',
-                                onPressed: incrementQuantity,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: primaryColor,
-                                  foregroundColor: Colors.white,
-                                ),
-                                icon: const Icon(Icons.add),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                    _priceAndQuantity(colors),
 
                     SizedBox(height: 20),
 
                     // Add to Cart Button
                     MyButton(
-                    text: quantityCount > 0
-                        ? "Add $quantityCount to Cart"
-                        : "Choose quantity",
-                    onTap: quantityCount > 0 ? add_To_Cart : null,
+                      text: quantityCount > 0
+                          ? 'Add $quantityCount to Cart'
+                          : 'Choose quantity',
+                      onTap: quantityCount > 0 ? add_To_Cart : null,
                     ),
                   ],
                 ),
@@ -310,6 +232,128 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _priceAndQuantity(ColorScheme colors) {
+    final price = widget.food.priceInPaisa *
+        (quantityCount > 0 ? quantityCount : 1);
+    final quantitySelector = Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton.filled(
+            tooltip: 'Decrease quantity',
+            onPressed: quantityCount > 0 ? decrementQuantity : null,
+            style: IconButton.styleFrom(
+              constraints: const BoxConstraints.tightFor(
+                width: 48,
+                height: 48,
+              ),
+              padding: EdgeInsets.zero,
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.remove),
+          ),
+          SizedBox(
+            width: 42,
+            child: Text(
+              quantityCount.toString(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.onSurface,
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+              ),
+            ),
+          ),
+          IconButton.filled(
+            tooltip: 'Increase quantity',
+            onPressed: incrementQuantity,
+            style: IconButton.styleFrom(
+              constraints: const BoxConstraints.tightFor(
+                width: 48,
+                height: 48,
+              ),
+              padding: EdgeInsets.zero,
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final priceColumn = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              quantityCount > 0 ? 'Your total' : 'Price',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              formatPaisa(price),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.dmSerifDisplay(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+            ),
+          ],
+        );
+        if (constraints.maxWidth < 320) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    quantityCount > 0 ? 'Your total' : 'Price',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 14,
+                    ),
+                  ),
+                  quantitySelector,
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                formatPaisa(price),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.dmSerifDisplay(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: primaryColor,
+                ),
+              ),
+            ],
+          );
+        }
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(child: priceColumn),
+            const SizedBox(width: 12),
+            quantitySelector,
+          ],
+        );
+      },
     );
   }
 }

@@ -2,16 +2,16 @@ import 'package:flutter/foundation.dart';
 
 class AppSettings extends ChangeNotifier {
   bool _isDarkMode = false;
-  bool _notificationsEnabled = true;
   String _recipientName = '';
   String _phoneNumber = '';
   String _deliveryAddress = '';
+  String _deliveryCity = 'Karachi';
 
   bool get isDarkMode => _isDarkMode;
-  bool get notificationsEnabled => _notificationsEnabled;
   String get recipientName => _recipientName;
   String get phoneNumber => _phoneNumber;
   String get deliveryAddress => _deliveryAddress;
+  String get deliveryCity => _deliveryCity;
 
   void setDarkMode(bool value) {
     if (_isDarkMode == value) return;
@@ -19,9 +19,9 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setNotificationsEnabled(bool value) {
-    if (_notificationsEnabled == value) return;
-    _notificationsEnabled = value;
+  void setDeliveryCity(String value) {
+    if (_deliveryCity == value) return;
+    _deliveryCity = value;
     notifyListeners();
   }
 

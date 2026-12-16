@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:uiapp/Components/delivery_details_fields.dart';
 import 'package:uiapp/models/app_settings.dart';
-import 'package:uiapp/models/checkout_validation.dart';
 
 class DeliveryDetailsScreen extends StatefulWidget {
   const DeliveryDetailsScreen({super.key});
@@ -68,43 +68,10 @@ class _DeliveryDetailsScreenState extends State<DeliveryDetailsScreen> {
                 style: TextStyle(color: colors.onSurfaceVariant, height: 1.4),
               ),
               const SizedBox(height: 24),
-              TextFormField(
-                controller: _nameController,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Recipient name',
-                  prefixIcon: Icon(Icons.person_outline),
-                  border: OutlineInputBorder(),
-                ),
-                validator: CheckoutValidation.recipientName,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Contact number',
-                  prefixIcon: Icon(Icons.phone_outlined),
-                  border: OutlineInputBorder(),
-                ),
-                validator: CheckoutValidation.phoneNumber,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _addressController,
-                minLines: 2,
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Delivery address',
-                  hintText: 'Street, area, building or landmark',
-                  prefixIcon: Icon(Icons.location_on_outlined),
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
-                ),
-                validator: CheckoutValidation.deliveryAddress,
+              DeliveryDetailsFields(
+                nameController: _nameController,
+                phoneController: _phoneController,
+                addressController: _addressController,
               ),
               const SizedBox(height: 24),
               SizedBox(
