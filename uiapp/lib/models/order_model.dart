@@ -59,6 +59,7 @@ class OrderModel {
     required this.recipientName,
     required this.phoneNumber,
     required this.deliveryAddress,
+    required this.deliveryCity,
     required this.subtotalInPaisa,
     required this.deliveryFeeInPaisa,
     required this.discountInPaisa,
@@ -72,6 +73,7 @@ class OrderModel {
   final String recipientName;
   final String phoneNumber;
   final String deliveryAddress;
+  final String deliveryCity;
   final int subtotalInPaisa;
   final int deliveryFeeInPaisa;
   final int discountInPaisa;
@@ -89,6 +91,7 @@ class OrderModel {
       recipientName: recipientName,
       phoneNumber: phoneNumber,
       deliveryAddress: deliveryAddress,
+      deliveryCity: deliveryCity,
       subtotalInPaisa: subtotalInPaisa,
       deliveryFeeInPaisa: deliveryFeeInPaisa,
       discountInPaisa: discountInPaisa,

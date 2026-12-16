@@ -135,7 +135,9 @@ class OrderConfirmationScreen extends StatelessWidget {
                             fontSize: 13,
                           ),
                         ),
-                        subtitle: Text(order.deliveryAddress),
+                        subtitle: Text(
+                          '${order.deliveryCity} · ${order.deliveryAddress}',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(

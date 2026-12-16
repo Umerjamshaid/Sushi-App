@@ -232,11 +232,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
       recipientName: _nameController.text,
       phoneNumber: _phoneController.text,
       deliveryAddress: _addressController.text,
+      deliveryCity: settings.deliveryCity,
     );
     final order = shop.placeDemoOrder(
       recipientName: _nameController.text,
       phoneNumber: _phoneController.text,
       deliveryAddress: _addressController.text,
+      deliveryCity: settings.deliveryCity,
     );
     if (order == null) return;
 

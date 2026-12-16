@@ -234,6 +234,7 @@ class ShopModels extends ChangeNotifier {
     required String recipientName,
     required String phoneNumber,
     required String deliveryAddress,
+    String deliveryCity = 'Karachi',
   }) {
     if (_cart.isEmpty) return null;
 
@@ -256,6 +257,7 @@ class ShopModels extends ChangeNotifier {
       recipientName: recipientName.trim(),
       phoneNumber: phoneNumber.trim(),
       deliveryAddress: deliveryAddress.trim(),
+      deliveryCity: deliveryCity.trim(),
       subtotalInPaisa: subtotal,
       deliveryFeeInPaisa: getDeliveryFeeInPaisa(),
       discountInPaisa: getDiscountInPaisa(),

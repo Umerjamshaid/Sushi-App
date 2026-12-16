@@ -187,58 +187,61 @@ class _MenuScreenState extends State<MenuScreen> {
       context: context,
       showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
+      isScrollControlled: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Delivery location',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Choose a demo location. Delivery availability is not checked.',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                for (final city in ['Karachi', 'Lahore', 'Islamabad'])
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(
-                      Icons.location_on_outlined,
-                      color: primaryColor,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Delivery location',
+                    style: GoogleFonts.dmSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
                     ),
-                    title: Text(city),
-                    subtitle: const Text('Pakistan · Demo location'),
-                    trailing: selectedCity == city
-                        ? const Icon(
-                            Icons.check_circle,
-                            color: primaryColor,
-                          )
-                        : null,
-                    onTap: () => setModalState(() => selectedCity = city),
                   ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () {
-                      settings.setDeliveryCity(selectedCity);
-                      Navigator.pop(context);
-                    },
-                    child: const Text('Use this demo location'),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Choose a demo location. Delivery availability is not checked.',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  for (final city in ['Karachi', 'Lahore', 'Islamabad'])
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.location_on_outlined,
+                        color: primaryColor,
+                      ),
+                      title: Text(city),
+                      subtitle: const Text('Pakistan · Demo location'),
+                      trailing: selectedCity == city
+                          ? const Icon(
+                              Icons.check_circle,
+                              color: primaryColor,
+                            )
+                          : null,
+                      onTap: () => setModalState(() => selectedCity = city),
+                    ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () {
+                        settings.setDeliveryCity(selectedCity);
+                        Navigator.pop(context);
+                      },
+                      child: const Text('Use this demo location'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

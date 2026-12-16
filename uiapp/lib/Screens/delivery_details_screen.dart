@@ -36,11 +36,13 @@ class _DeliveryDetailsScreenState extends State<DeliveryDetailsScreen> {
 
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    context.read<AppSettings>().saveDeliveryDetails(
-          recipientName: _nameController.text,
-          phoneNumber: _phoneController.text,
-          deliveryAddress: _addressController.text,
-        );
+    final settings = context.read<AppSettings>();
+    settings.saveDeliveryDetails(
+      recipientName: _nameController.text,
+      phoneNumber: _phoneController.text,
+      deliveryAddress: _addressController.text,
+      deliveryCity: settings.deliveryCity,
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Delivery details saved for this session.')),
     );

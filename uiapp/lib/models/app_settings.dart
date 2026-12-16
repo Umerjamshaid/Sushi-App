@@ -29,10 +29,12 @@ class AppSettings extends ChangeNotifier {
     required String recipientName,
     required String phoneNumber,
     required String deliveryAddress,
+    String? deliveryCity,
   }) {
     _recipientName = recipientName.trim();
     _phoneNumber = phoneNumber.trim();
     _deliveryAddress = deliveryAddress.trim();
+    if (deliveryCity != null) _deliveryCity = deliveryCity.trim();
     notifyListeners();
   }
 }

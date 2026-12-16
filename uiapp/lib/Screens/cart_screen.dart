@@ -286,13 +286,14 @@ class _CartItem extends StatelessWidget {
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
-        children: [
-          ClipRRect(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 360;
+          final thumbnail = ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: Container(
-              height: 82,
-              width: 82,
+              height: compact ? 68.0 : 82.0,
+              width: compact ? 68.0 : 82.0,
               color: colors.surfaceContainerHighest,
               child: Image.asset(
                 food.imagePath ?? '',
@@ -303,66 +304,63 @@ class _CartItem extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  food.category.toUpperCase(),
+          );
+          final details = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                food.category.toUpperCase(),
+                style: GoogleFonts.dmSans(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 9,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                food.name,
+                maxLines: compact ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                food.formattedPrice,
+                style: GoogleFonts.dmSans(
+                  color: primaryColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          );
+          final quantityControls = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _QuantityButton(
+                icon: Icons.remove,
+                label: 'Decrease quantity',
+                onPressed: onDecrement,
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 11),
+                child: Text(
+                  '$quantity',
                   style: GoogleFonts.dmSans(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 9,
-                    letterSpacing: 1,
                     fontWeight: FontWeight.w700,
+                    fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  food.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  food.formattedPrice,
-                  style: GoogleFonts.dmSans(
-                    color: primaryColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    _QuantityButton(
-                      icon: Icons.remove,
-                      label: 'Decrease quantity',
-                      onPressed: onDecrement,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 11),
-                      child: Text(
-                        '$quantity',
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    _QuantityButton(
-                      icon: Icons.add,
-                      label: 'Increase quantity',
-                      onPressed: onIncrement,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          IconButton(
+              ),
+              _QuantityButton(
+                icon: Icons.add,
+                label: 'Increase quantity',
+                onPressed: onIncrement,
+              ),
+            ],
+          );
+          final removeButton = IconButton(
             tooltip: 'Remove ${food.name}',
             onPressed: onRemove,
             icon: Icon(
@@ -370,8 +368,48 @@ class _CartItem extends StatelessWidget {
               color: colors.onSurfaceVariant,
               size: 19,
             ),
-          ),
-        ],
+          );
+
+          if (compact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    thumbnail,
+                    const SizedBox(width: 12),
+                    Expanded(child: details),
+                    removeButton,
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: quantityControls,
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              thumbnail,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    details,
+                    const SizedBox(height: 8),
+                    quantityControls,
+                  ],
+                ),
+              ),
+              removeButton,
+            ],
+          );
+        },
       ),
     );
   }

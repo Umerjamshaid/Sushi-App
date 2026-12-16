@@ -41,17 +41,21 @@ class OmakaseRecommender {
       });
 
     var bestSet = <FoodModel>[];
-    var bestScore = -1;
+    int? bestScore;
 
     void search(int start, int remainingBudget, List<FoodModel> selected) {
-      final score = selected.fold<int>(
-        0,
-        (total, food) => total + _score(food, preferences),
-      );
-      if (score > bestScore ||
-          (score == bestScore && selected.length > bestSet.length)) {
-        bestScore = score;
-        bestSet = List.of(selected);
+      if (selected.isNotEmpty) {
+        final score = selected.fold<int>(
+          0,
+          (total, food) => total + _score(food, preferences),
+        );
+        final currentBestScore = bestScore;
+        if (currentBestScore == null ||
+            score > currentBestScore ||
+            (score == currentBestScore && selected.length > bestSet.length)) {
+          bestScore = score;
+          bestSet = List.of(selected);
+        }
       }
 
       if (selected.length == 3) return;

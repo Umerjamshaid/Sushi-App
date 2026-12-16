@@ -96,7 +96,8 @@ class OrderTrackingScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '${order.recipientName} · ${order.phoneNumber}\n${order.deliveryAddress}',
+                            '${order.recipientName} · ${order.phoneNumber}\n'
+                            '${order.deliveryCity} · ${order.deliveryAddress}',
                             style: GoogleFonts.dmSans(
                               color: Colors.white70,
                               fontSize: 11,
